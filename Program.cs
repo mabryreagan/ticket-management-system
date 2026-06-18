@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Ticket_API.Data;
+using Ticket_API.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,11 +11,16 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
+builder.Services.AddScoped<IAuthService, AuthService>();
+
+
 // Register DbContext
 builder.Services.AddDbContext<TicketDbContext>(opt =>
     {
         opt.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"));
     });
+
+
     
 
 var app = builder.Build();

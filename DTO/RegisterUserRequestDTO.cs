@@ -2,7 +2,7 @@
 
 namespace Ticket_API.DTO
 {
-    public class RegisterUserRequest
+    public class RegisterUserRequestDTO
     {
        
             public string Name { get; set; } = string.Empty;

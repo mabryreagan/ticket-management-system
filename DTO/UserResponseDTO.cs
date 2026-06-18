@@ -2,7 +2,7 @@
 
 namespace Ticket_API.DTO
 {
-    public class UserResponse
+    public class UserResponseDTO
     {
         public int Id { get; set; }
         public string Name { get; set; } = string.Empty;
