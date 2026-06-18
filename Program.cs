@@ -20,10 +20,29 @@ builder.Services.AddDbContext<TicketDbContext>(opt =>
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment()) // keep unti ready to deploy
+if (app.Environment.IsDevelopment()) // Keep Swagger and detailed errors in development only.
 {
+    app.UseDeveloperExceptionPage();
     app.UseSwagger();
     app.UseSwaggerUI();
+
+}
+else // Use ASP.NET CORE's global exception handling middleware for unexpected errors.
+{
+    app.UseExceptionHandler(errorApp =>
+    {
+        errorApp.Run(async context =>
+        {
+            context.Response.StatusCode = 500;
+            context.Response.ContentType = "application/json";
+
+            await context.Response.WriteAsJsonAsync(new
+            {
+                message = "An unexpected error occurred."
+            });
+        });
+    });
+
 }
 
 app.UseHttpsRedirection();
