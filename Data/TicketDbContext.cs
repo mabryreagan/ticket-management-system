@@ -7,5 +7,6 @@ namespace Ticket_API.Data
     {
         // Tell EF about my Entities
         public DbSet<Ticket> Tickets { get; set; }
+
     }
 }

@@ -17,8 +17,6 @@ builder.Services.AddDbContext<TicketDbContext>(opt =>
     });
     
 
-
-
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
