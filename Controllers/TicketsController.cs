@@ -1,7 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System.Collections;
-using System.Reflection.Metadata.Ecma335;
 using Ticket_API.Data;
 using Ticket_API.Models;
 
@@ -21,7 +20,7 @@ namespace Ticket_API.Controllers
         }
 
         [HttpGet]
-        public async Task<ActionResult<IEnumerable>> GetTickets()
+        public async Task<IActionResult> GetTickets()
         {
 
             var query = _dbContext.Tickets;
@@ -40,10 +39,20 @@ namespace Ticket_API.Controllers
 
         }
 
-        [HttpPut]
-        public async Task<IActionResult> UpdateTicket(Ticket _ticket)
+        [HttpPost]
+        public async Task<IActionResult> InsertTicket(Ticket ticket)
         {
-            var query = _dbContext.Tickets.Where(x => x.Id == _ticket.Id);
+            _dbContext.Tickets.Add(ticket);
+            await _dbContext.SaveChangesAsync();
+
+            return Ok(ticket);
+        }
+
+
+        [HttpPut("{id}")]
+        public async Task<IActionResult> UpdateTicket(int id, Ticket _ticket)
+        {
+            var query = _dbContext.Tickets.Where(x => x.Id == id);
             var result = await query.FirstOrDefaultAsync();
 
             if (result == null)
@@ -53,34 +62,32 @@ namespace Ticket_API.Controllers
 
             result.Title = _ticket.Title ?? result.Title;
             result.Description = _ticket.Description ?? result.Description;
-            result.Status = _ticket.Status ?? result.Status;
-            result.Priority =_ticket.Priority?? result.Priority;
+            result.Status = _ticket.Status;
+            result.Priority = _ticket.Priority;
 
             await _dbContext.SaveChangesAsync();
 
             return Ok(result);
         }
 
-        [HttpDelete]
-        public async Task<IActionResult> DeleteTicket(Ticket _ticket)
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteTicket(int id)
         {
-
             Ticket? ticket = await _dbContext.Tickets
-                .Where(t =>  t.Id == _ticket.Id)
+                .Where(t => t.Id == id)
                 .FirstOrDefaultAsync();
 
-            if (ticket != null)
+            if (ticket == null)
             {
                 return NotFound();
             }
 
-             _dbContext.Tickets.Remove(ticket!);
+            _dbContext.Tickets.Remove(ticket);
             await _dbContext.SaveChangesAsync();
-
 
             return Ok();
         }
-        
+
 
     }
 }
