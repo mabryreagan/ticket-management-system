@@ -9,9 +9,10 @@ namespace Ticket_API.Data
         public DbSet<Ticket> Tickets { get; set; }
         public DbSet<User> Users { get; set; }
 
-        //Prevent unwanted Cascade behavior
+       
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
+            //Prevent unwanted Cascade behavior
             modelBuilder.Entity<Ticket>()
                 .HasOne(ticket => ticket.CreatedByUser)
                 .WithMany(user => user.CreatedTickets)
@@ -23,6 +24,11 @@ namespace Ticket_API.Data
                 .WithMany(user => user.AssignedTickets)
                 .HasForeignKey(ticket => ticket.AssignedToUserId)
                 .OnDelete(DeleteBehavior.SetNull);
+
+            //Ensure email uniquness
+            modelBuilder.Entity<User>()
+            .HasIndex(user => user.Email)
+            .IsUnique();
         }
 
     }
