@@ -7,6 +7,23 @@ namespace Ticket_API.Data
     {
         // Tell EF about my Entities
         public DbSet<Ticket> Tickets { get; set; }
+        public DbSet<User> Users { get; set; }
+
+        //Prevent unwanted Cascade behavior
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            modelBuilder.Entity<Ticket>()
+                .HasOne(ticket => ticket.CreatedByUser)
+                .WithMany(user => user.CreatedTickets)
+                .HasForeignKey(ticket => ticket.CreatedByUserId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            modelBuilder.Entity<Ticket>()
+                .HasOne(ticket => ticket.AssignedToUser)
+                .WithMany(user => user.AssignedTickets)
+                .HasForeignKey(ticket => ticket.AssignedToUserId)
+                .OnDelete(DeleteBehavior.SetNull);
+        }
 
     }
 }

@@ -1,4 +1,6 @@
-﻿namespace Ticket_API.Models
+﻿using System.ComponentModel.DataAnnotations.Schema;
+
+namespace Ticket_API.Models
 {
     public class Ticket
     {
@@ -13,6 +15,21 @@
         public TicketSeverity Priority { get; set; } = TicketSeverity.Low;
 
         public TicketStatus Status { get; set; } = TicketStatus.Open;
+
+       
+
+        public int? CreatedByUserId { get; set; }
+
+        [ForeignKey("CreatedByUserId")]
+        public User? CreatedByUser { get; set; }
+
+        public int? AssignedToUserId { get; set; }
+
+        [ForeignKey("AssignedToUserId")]
+        public User? AssignedToUser { get; set; }
+
+
+
     }
 
 
