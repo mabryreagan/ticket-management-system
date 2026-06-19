@@ -5,7 +5,8 @@ namespace Ticket_API.Services
     public interface IAuthService
     {
 
-         Task<UserResponseDTO?>  RegisterUser(RegisterUserRequestDTO request);
+        Task<UserResponseDTO?>  RegisterUser(RegisterUserRequestDTO request);
+        Task<UserResponseDTO?> LoginUser(LoginUserRequestDTO request);
 
     }
 }

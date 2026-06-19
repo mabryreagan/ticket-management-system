@@ -17,11 +17,15 @@ namespace Ticket_API.Services
         {
             _dbContext = ticketDbContext;
         }
-        public async Task<UserResponseDTO> RegisterUser(RegisterUserRequestDTO request) // Takes a RegisterUser DTO
+
+
+
+
+        public async Task<UserResponseDTO?> RegisterUser(RegisterUserRequestDTO request) // Takes a RegisterUser DTO
         {
             
             bool emailExist = await _dbContext.Users.Where(u => u.Email == request.Email).AnyAsync();
-            if (emailExist) { return null! ; }
+            if (emailExist) { return null ; }
 
             User user = new User
             {
@@ -48,5 +52,37 @@ namespace Ticket_API.Services
             return response;
 
         }
+
+        public async Task<UserResponseDTO?> LoginUser(LoginUserRequestDTO request)
+        {
+            //Determine If User Exists
+           User? user = await _dbContext.Users
+            .FirstOrDefaultAsync(u =>  u.Email == request.Email);
+            if(user == null) {return null;}
+
+            PasswordHasher<User> passwordHasher = new PasswordHasher<User>();
+
+            PasswordVerificationResult passwordResult = passwordHasher.VerifyHashedPassword(user, user.PasswordHash, request.Password);
+
+
+            if (passwordResult == PasswordVerificationResult.Failed)
+            {
+                return null;
+            }
+
+            UserResponseDTO response = new UserResponseDTO
+            {
+                Id = user.Id,
+                Name = user.Name,
+                Email = user.Email,
+                Role = user.Role
+            };
+
+            return response;
+        }
+
+
+
+
     }
 }
