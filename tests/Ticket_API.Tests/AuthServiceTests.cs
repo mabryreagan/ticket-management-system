@@ -1,9 +1,4 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using Ticket_API.Data;
 using Ticket_API.Models;
 using Ticket_API.Services;
@@ -18,7 +13,7 @@ namespace Ticket_API.Tests
         {
             // Arrange
             var options = new DbContextOptionsBuilder<TicketDbContext>()
-                .UseInMemoryDatabase(databaseName: "RegisterUserDTO_NewEmail_Test")
+                .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
                 .Options;
 
             var dbContext = new TicketDbContext(options);
@@ -57,7 +52,7 @@ namespace Ticket_API.Tests
         {
             // Arrange
             var options = new DbContextOptionsBuilder<TicketDbContext>()
-                .UseInMemoryDatabase(databaseName: "RegisterUserDTO_ExistingEmail_Test")
+                .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
                 .Options;
 
             var dbContext = new TicketDbContext(options);
@@ -94,7 +89,7 @@ namespace Ticket_API.Tests
         }
 
         [Fact]
-        public async Task LoginUser_ReturnsUserResponse_WhenCredentialsAreValid()
+        public async Task LoginUser_ReturnsNUll_WhenCredentialsAreValid()
         {
             // Arrange
             var options = new DbContextOptionsBuilder<TicketDbContext>()

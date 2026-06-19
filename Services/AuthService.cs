@@ -3,8 +3,7 @@ using Ticket_API.Data;
 using Microsoft.AspNetCore.Identity;
 using Ticket_API.Models;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.AspNetCore.Http.HttpResults;
-using System.Security.Cryptography;
+
 
 
 namespace Ticket_API.Services
