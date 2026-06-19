@@ -66,6 +66,7 @@ namespace Ticket_API.Controllers
 
             await _dBContext.SaveChangesAsync();
 
+            //Update role
             UserResponseDTO response = new UserResponseDTO
             {
                 Id = user.Id,
