@@ -12,13 +12,14 @@ namespace Ticket_API.Data
        
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            //Prevent unwanted Cascade behavior
+            //Prevent unwanted Cascade behavior. If User who created ticket is deleted, do not delete the ticket that was associated to that user
             modelBuilder.Entity<Ticket>()
                 .HasOne(ticket => ticket.CreatedByUser)
                 .WithMany(user => user.CreatedTickets)
                 .HasForeignKey(ticket => ticket.CreatedByUserId)
                 .OnDelete(DeleteBehavior.SetNull);
-
+            
+            //Prevent unwanted Cascade behavior. If User who is assigned to the ticket is deleted, do not delete the ticket that was associated to that user
             modelBuilder.Entity<Ticket>()
                 .HasOne(ticket => ticket.AssignedToUser)
                 .WithMany(user => user.AssignedTickets)
