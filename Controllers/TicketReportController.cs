@@ -1,0 +1,31 @@
+﻿using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Ticket_API.Services;
+
+namespace Ticket_API.Controllers
+{
+    [Route("api/[controller]")]
+    [ApiController]
+    public class TicketReportController : ControllerBase
+    {
+
+        private readonly ITicketReportService _reportService;
+
+        public TicketReportController(ITicketReportService reportService)
+        {
+            this._reportService = reportService;
+        }
+
+        [HttpGet]
+        public async  Task<IActionResult> GetTicketReport()
+        {
+
+            var results = await _reportService.GetTicketReportDTO();
+
+            return Ok(results);
+
+        }
+
+
+    }
+}

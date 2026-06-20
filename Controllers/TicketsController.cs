@@ -58,8 +58,6 @@ namespace Ticket_API.Controllers
 
        
 
-
-
         [HttpPost]
         public async Task<IActionResult> InsertTicket(CreateTicketDTO ticket)
         {
