@@ -6,7 +6,7 @@ namespace Ticket_API.Services
     {
 
         Task<UserResponseDTO?>  RegisterUser(RegisterUserRequestDTO request);
-        Task<UserResponseDTO?> LoginUser(LoginUserRequestDTO request);
+        Task<UserResponseDTO?> LoginUser(UserLoginRequestDTO request);
 
     }
 }

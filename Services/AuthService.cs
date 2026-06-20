@@ -52,7 +52,7 @@ namespace Ticket_API.Services
 
         }
 
-        public async Task<UserResponseDTO?> LoginUser(LoginUserRequestDTO request)
+        public async Task<UserResponseDTO?> LoginUser(UserLoginRequestDTO request)
         {
             //Determine If User Exists
            User? user = await _dbContext.Users

@@ -23,7 +23,7 @@ namespace Ticket_API.Tests
                 return Task.FromResult(RegisterResult);
             }
 
-            public Task<UserResponseDTO?> LoginUser(LoginUserRequestDTO request)
+            public Task<UserResponseDTO?> LoginUser(UserLoginRequestDTO request)
             {
                 return Task.FromResult(LoginResult);
             }
@@ -95,7 +95,7 @@ namespace Ticket_API.Tests
 
             AuthController controller = new AuthController(fakeService);
 
-            LoginUserRequestDTO request = new LoginUserRequestDTO
+            UserLoginRequestDTO request = new UserLoginRequestDTO
             {
                 Email = "test@example.com",
                 Password = "Password123!"
@@ -115,7 +115,7 @@ namespace Ticket_API.Tests
 
             AuthController controller = new AuthController(fakeService);
 
-            LoginUserRequestDTO request = new LoginUserRequestDTO
+            UserLoginRequestDTO request = new UserLoginRequestDTO
             {
                 Email = "test@example.com",
                 Password = "WrongPassword123!"

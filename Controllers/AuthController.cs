@@ -31,7 +31,7 @@ namespace Ticket_API.Controllers
         }
 
         [HttpPost("login")]
-        public async Task<IActionResult> Login(LoginUserRequestDTO request)
+        public async Task<IActionResult> Login(UserLoginRequestDTO request)
         {
             UserResponseDTO? response = await _authService.LoginUser(request);
 

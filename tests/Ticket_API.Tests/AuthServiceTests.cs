@@ -111,7 +111,7 @@ namespace Ticket_API.Tests
 
             Assert.NotNull(registeredUser);
 
-            LoginUserRequestDTO loginRequest = new LoginUserRequestDTO
+            UserLoginRequestDTO loginRequest = new UserLoginRequestDTO
             {
                 Email = "test@example.com",
                 Password = "Password123!"
@@ -139,7 +139,7 @@ namespace Ticket_API.Tests
 
             IAuthService authService = new AuthService(dbContext);
 
-            LoginUserRequestDTO loginRequest = new LoginUserRequestDTO
+            UserLoginRequestDTO loginRequest = new UserLoginRequestDTO
             {
                 Email = "missing@example.com",
                 Password = "Password123!"
@@ -175,7 +175,7 @@ namespace Ticket_API.Tests
 
             Assert.NotNull(registeredUser);
 
-            LoginUserRequestDTO loginRequest = new LoginUserRequestDTO
+            UserLoginRequestDTO loginRequest = new UserLoginRequestDTO
             {
                 Email = "test@example.com",
                 Password = "WrongPassword123!"
