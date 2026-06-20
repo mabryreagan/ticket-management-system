@@ -13,7 +13,7 @@ builder.Services.AddSwaggerGen();
 
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ITicketService, TicketService>();
-builder.Services.AddScoped<ITicketService, ITicketService>();
+builder.Services.AddScoped<IUserService, UserService>();
 
 // Register DbContext
 builder.Services.AddDbContext<TicketDbContext>(opt =>

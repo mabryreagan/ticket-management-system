@@ -4,6 +4,7 @@ using Ticket_API.Data;
 using Ticket_API.Models;
 using Ticket_API.DTO;
 using Microsoft.EntityFrameworkCore;
+using Ticket_API.Services;
 
 namespace Ticket_API.Controllers
 {
@@ -11,11 +12,11 @@ namespace Ticket_API.Controllers
     [ApiController]
     public class UsersController : ControllerBase
     {
-        private readonly TicketDbContext _dBContext;
-
-        public UsersController(TicketDbContext ticketDbContext)
+       
+        private readonly IUserService _userService;
+        public UsersController(IUserService userService)
         {
-            _dBContext = ticketDbContext;
+            _userService = userService;   
         }
 
 
@@ -25,17 +26,8 @@ namespace Ticket_API.Controllers
         [HttpGet]
         public async Task<IActionResult> GetUsers()
         {
-          var returnList = await _dBContext.Users
-                .Select(user => new UserResponseDTO
-                {
-                    Id = user.Id,
-                    Name = user.Name,
-                    Email = user.Email,
-                    Role = user.Role,
-
-                })
-                .ToListAsync();
-            return Ok(returnList);
+          var returnList = await _userService.GetUsers();
+          return Ok(returnList);
         }
 
 
@@ -45,19 +37,10 @@ namespace Ticket_API.Controllers
         [HttpGet("{id}")]
         public async Task<IActionResult> GetUserById(int id)
         {
-            var result = await _dBContext.Users
-                        .Where(user => user.Id == id)
-                        .Select(user => new UserResponseDTO
-                        {
-                            Id = user.Id,
-                            Name = user.Name,
-                            Email = user.Email,
-                            Role = user.Role,
-
-                        }).FirstOrDefaultAsync();
+            var result = await _userService.GetUserById(id);
+                        
                    return result == null? NotFound() : Ok(result); 
         }
-
 
 
 
@@ -67,26 +50,12 @@ namespace Ticket_API.Controllers
         [HttpPut("{id}/role")]
         public async Task<IActionResult> UpdateUserRole(int id, UpdateUserRoleDTO request)
         {
-            User? user = await _dBContext.Users
-                .FirstOrDefaultAsync(user => user.Id == id);
+            var response = await _userService.UpdateUserRole(id, request);
 
-            if (user == null)
+            if (response == null)
             {
                 return NotFound();
             }
-
-            user.Role = request.Role;
-
-            await _dBContext.SaveChangesAsync();
-
-            //Update role
-            UserResponseDTO response = new UserResponseDTO
-            {
-                Id = user.Id,
-                Name = user.Name,
-                Email = user.Email,
-                Role = user.Role
-            };
 
             return Ok(response);
         }
@@ -98,18 +67,15 @@ namespace Ticket_API.Controllers
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteUser(int id)
         {
-            User? user = await _dBContext.Users
-                .FirstOrDefaultAsync(user => user.Id == id);
+            var response = await _userService.DeleteUser(id);
 
-            if (user == null)
+            if (response)
             {
-                return NotFound();
+                return Ok();
             }
 
-            _dBContext.Users.Remove(user);
-            await _dBContext.SaveChangesAsync();
 
-            return Ok();
+            return NotFound();
         }
 
 
