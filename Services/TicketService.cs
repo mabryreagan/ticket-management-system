@@ -144,15 +144,19 @@ namespace Ticket_API.Services
         public async Task<List<TicketResponseDTO>> SearchTickets(string? term, TicketStatus? status, TicketSeverity? priority)
         {
             var query = _dbContext.Tickets.AsQueryable();
+
             
 
             if (!string.IsNullOrWhiteSpace(term))
             {
-                string lowerTerm = term.ToLower();
-                
-                    query = query.Where(ticket =>
-                    ticket.Title.ToLower().Contains(lowerTerm) ||        // convert letters to lower  to account for database comparision behavior.
-                    ticket.Description.ToLower().Contains(lowerTerm));
+                string[] searchTerms = term
+                    .ToLower()
+                    .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+                query = query.Where(ticket =>
+                    searchTerms.Any(searchTerm =>
+                        ticket.Title.ToLower().Contains(searchTerm) ||
+                        ticket.Description.ToLower().Contains(searchTerm)));
             }
 
             if (status != null)
