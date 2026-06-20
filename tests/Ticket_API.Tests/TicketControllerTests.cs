@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Ticket_API.Controllers;
 using Ticket_API.Data;
+using Ticket_API.DTO;
+using Ticket_API.Models;
 namespace Ticket_API.Tests;
 
 public class TicketControllerTests
@@ -10,7 +12,7 @@ public class TicketControllerTests
     public async Task GetTicketById_ReturnsNotFound_WhenTicketDoesNotExist()
     {
         var options = new DbContextOptionsBuilder<TicketDbContext>()
-            .UseInMemoryDatabase(databaseName: "GetTicketById_NotFound_Test")
+            .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
             .Options;
 
         var dbContext = new TicketDbContext(options);
@@ -20,5 +22,168 @@ public class TicketControllerTests
         IActionResult result = await controller.GetTicketById(999);
 
         Assert.IsType<NotFoundResult>(result);
+    }
+
+
+
+
+
+
+    [Fact]
+    public async Task GetTicketById_ReturnsOk_WithTicketResponseDTO_WhenTicketExists()
+    {
+        var options = new DbContextOptionsBuilder<TicketDbContext>()
+            .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
+            .Options;
+
+        var dbContext = new TicketDbContext(options);
+
+        Ticket ticket = new Ticket
+        {
+            Title = "Test Ticket",
+            Description = "Test description",
+            Priority = TicketSeverity.High,
+            Status = TicketStatus.Open
+        };
+
+        dbContext.Tickets.Add(ticket);
+        await dbContext.SaveChangesAsync();
+
+        var controller = new TicketsController(dbContext);
+
+        IActionResult result = await controller.GetTicketById(ticket.Id);
+
+        OkObjectResult okResult = Assert.IsType<OkObjectResult>(result);
+        TicketResponseDTO response = Assert.IsType<TicketResponseDTO>(okResult.Value);
+
+        Assert.Equal(ticket.Id, response.Id);
+        Assert.Equal("Test Ticket", response.Title);
+        Assert.Equal("Test description", response.Description);
+        Assert.Equal(TicketSeverity.High, response.Priority);
+        Assert.Equal(TicketStatus.Open, response.Status);
+    }
+
+
+
+
+
+
+
+
+    [Fact]
+    public async Task InsertTicket_ReturnsOk_WithTicketResponseDTO()
+    {
+        var options = new DbContextOptionsBuilder<TicketDbContext>()
+            .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
+            .Options;
+
+        var dbContext = new TicketDbContext(options);
+
+        var controller = new TicketsController(dbContext);
+
+        CreateTicketDTO request = new CreateTicketDTO
+        {
+            Title = "New Ticket",
+            Description = "Created from test",
+            Priority = TicketSeverity.Medium
+        };
+
+        IActionResult result = await controller.InsertTicket(request);
+
+        OkObjectResult okResult = Assert.IsType<OkObjectResult>(result);
+        TicketResponseDTO response = Assert.IsType<TicketResponseDTO>(okResult.Value);
+
+        Assert.True(response.Id > 0);
+        Assert.Equal("New Ticket", response.Title);
+        Assert.Equal("Created from test", response.Description);
+        Assert.Equal(TicketSeverity.Medium, response.Priority);
+        Assert.Equal(TicketStatus.Open, response.Status);
+
+        Ticket? savedTicket = await dbContext.Tickets.FirstOrDefaultAsync(t => t.Id == response.Id);
+        Assert.NotNull(savedTicket);
+    }
+
+
+
+
+
+
+
+
+    [Fact]
+    public async Task UpdateTicket_ReturnsOk_WithUpdatedTicketResponseDTO()
+    {
+        var options = new DbContextOptionsBuilder<TicketDbContext>()
+            .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
+            .Options;
+
+        var dbContext = new TicketDbContext(options);
+
+        Ticket ticket = new Ticket
+        {
+            Title = "Original Title",
+            Description = "Original description",
+            Priority = TicketSeverity.Low,
+            Status = TicketStatus.Open
+        };
+
+        dbContext.Tickets.Add(ticket);
+        await dbContext.SaveChangesAsync();
+
+        var controller = new TicketsController(dbContext);
+
+        UpdateTicketDTO request = new UpdateTicketDTO
+        {
+            Title = "Updated Title",
+            Description = "Updated description",
+            Priority = TicketSeverity.Critical,
+            Status = TicketStatus.InProgress
+        };
+
+        IActionResult result = await controller.UpdateTicket(ticket.Id, request);
+
+        OkObjectResult okResult = Assert.IsType<OkObjectResult>(result);
+        TicketResponseDTO response = Assert.IsType<TicketResponseDTO>(okResult.Value);
+
+        Assert.Equal(ticket.Id, response.Id);
+        Assert.Equal("Updated Title", response.Title);
+        Assert.Equal("Updated description", response.Description);
+        Assert.Equal(TicketSeverity.Critical, response.Priority);
+        Assert.Equal(TicketStatus.InProgress, response.Status);
+    }
+
+
+
+
+
+
+    [Fact]
+    public async Task DeleteTicket_ReturnsOk_AndRemovesTicket()
+    {
+        var options = new DbContextOptionsBuilder<TicketDbContext>()
+            .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
+            .Options;
+
+        var dbContext = new TicketDbContext(options);
+
+        Ticket ticket = new Ticket
+        {
+            Title = "Delete Me",
+            Description = "Ticket to delete",
+            Priority = TicketSeverity.Low,
+            Status = TicketStatus.Open
+        };
+
+        dbContext.Tickets.Add(ticket);
+        await dbContext.SaveChangesAsync();
+
+        var controller = new TicketsController(dbContext);
+
+        IActionResult result = await controller.DeleteTicket(ticket.Id);
+
+        Assert.IsType<OkResult>(result);
+
+        Ticket? deletedTicket = await dbContext.Tickets.FirstOrDefaultAsync(t => t.Id == ticket.Id);
+        Assert.Null(deletedTicket);
     }
 }

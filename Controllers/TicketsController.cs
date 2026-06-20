@@ -76,30 +76,38 @@ namespace Ticket_API.Controllers
         [HttpPost]
         public async Task<IActionResult> InsertTicket(CreateTicketDTO ticket)
         {
-
             Ticket newTicket = new Ticket
             {
                 Title = ticket.Title,
                 Description = ticket.Description,
                 Priority = ticket.Priority,
                 CreatedByUserId = ticket.CreatedByUserId,
-                AssignedToUserId =ticket.AssignedToUserId
+                AssignedToUserId = ticket.AssignedToUserId
             };
 
             await _dbContext.Tickets.AddAsync(newTicket);
             await _dbContext.SaveChangesAsync();
-            
-            return Ok(newTicket);
+
+            TicketResponseDTO response = new TicketResponseDTO
+            {
+                Id = newTicket.Id,
+                Title = newTicket.Title,
+                Description = newTicket.Description,
+                CreatedDate = newTicket.CreatedDate,
+                Priority = newTicket.Priority,
+                Status = newTicket.Status,
+                CreatedByUserId = newTicket.CreatedByUserId,
+                AssignedToUserId = newTicket.AssignedToUserId
+            };
+
+            return Ok(response);
         }
 
 
-
-
-
         [HttpPut("{id}")]
-        public async Task<IActionResult> UpdateTicket(int id, UpdateTicketDTO _ticket)
+        public async Task<IActionResult> UpdateTicket(int id, UpdateTicketDTO ticket)
         {
-            var result = await _dbContext.Tickets
+            Ticket? result = await _dbContext.Tickets
                 .Where(t => t.Id == id)
                 .FirstOrDefaultAsync();
 
@@ -108,15 +116,30 @@ namespace Ticket_API.Controllers
                 return NotFound();
             }
 
-            result.Title = _ticket.Title ?? result.Title;
-            result.Description = _ticket.Description ?? result.Description;
-            result.Status = _ticket.Status?? result.Status;
-            result.Priority = _ticket.Priority ?? result.Priority;
+            result.Title = ticket.Title ?? result.Title;
+            result.Description = ticket.Description ?? result.Description;
+            result.Status = ticket.Status ?? result.Status;
+            result.Priority = ticket.Priority ?? result.Priority;
+            result.AssignedToUserId = ticket.AssignedToUserId ?? result.AssignedToUserId;
 
             await _dbContext.SaveChangesAsync();
 
-            return Ok(result);
+            TicketResponseDTO response = new TicketResponseDTO
+            {
+                Id = result.Id,
+                Title = result.Title,
+                Description = result.Description,
+                CreatedDate = result.CreatedDate,
+                Priority = result.Priority,
+                Status = result.Status,
+                CreatedByUserId = result.CreatedByUserId,
+                AssignedToUserId = result.AssignedToUserId
+            };
+
+            return Ok(response);
         }
+
+
 
 
 

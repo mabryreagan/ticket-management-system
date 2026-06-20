@@ -89,7 +89,7 @@ namespace Ticket_API.Tests
         }
 
         [Fact]
-        public async Task LoginUser_ReturnsNUll_WhenCredentialsAreValid()
+        public async Task LoginUser_ReturnsUserResponse_WhenCredentialsAreValid()
         {
             // Arrange
             var options = new DbContextOptionsBuilder<TicketDbContext>()
@@ -126,6 +126,11 @@ namespace Ticket_API.Tests
             Assert.Equal("test@example.com", result.Email);
             Assert.Equal(UserRole.User, result.Role);
         }
+
+
+
+
+
 
         [Fact]
         public async Task LoginUser_ReturnsNull_WhenEmailDoesNotExist()
