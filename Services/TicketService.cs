@@ -141,5 +141,45 @@ namespace Ticket_API.Services
 
         }
 
+        public async Task<List<TicketResponseDTO>> SearchTickets(string? term, TicketStatus? status, TicketSeverity? priority)
+        {
+            var query = _dbContext.Tickets.AsQueryable();
+            
+
+            if (!string.IsNullOrWhiteSpace(term))
+            {
+                string lowerTerm = term.ToLower();
+                
+                    query = query.Where(ticket =>
+                    ticket.Title.ToLower().Contains(lowerTerm) ||        // convert letters to lower  to account for database comparision behavior.
+                    ticket.Description.ToLower().Contains(lowerTerm));
+            }
+
+            if (status != null)
+            {
+                query = query.Where(ticket => ticket.Status == status);
+            }
+
+            if (priority != null)
+            {
+                query = query.Where(ticket => ticket.Priority == priority);
+            }
+
+            return await query
+                .Select(ticket => new TicketResponseDTO
+                {
+                    Id = ticket.Id,
+                    Title = ticket.Title,
+                    Description = ticket.Description,
+                    CreatedDate = ticket.CreatedDate,
+                    Priority = ticket.Priority,
+                    Status = ticket.Status,
+                    CreatedByUserId = ticket.CreatedByUserId,
+                    AssignedToUserId = ticket.AssignedToUserId
+                })
+                .ToListAsync();
+        }
+
+
     }
 }

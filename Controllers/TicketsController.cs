@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Ticket_API.DTO;
+using Ticket_API.Models;
 using Ticket_API.Services;
 
 namespace Ticket_API.Controllers
@@ -30,6 +31,13 @@ namespace Ticket_API.Controllers
             
         }
 
+        [HttpGet("search")]
+        public async Task<IActionResult> SearchTickets(string? term, TicketStatus? status, TicketSeverity? priority)
+        {
+            var result = await _ticketService.SearchTickets(term, status, priority);
+
+            return Ok(result);
+        }
 
 
 
@@ -48,6 +56,7 @@ namespace Ticket_API.Controllers
 
         }
 
+       
 
 
 
@@ -75,7 +84,7 @@ namespace Ticket_API.Controllers
         }
 
 
-
+   
 
 
         [HttpDelete("{id}")]
@@ -90,6 +99,9 @@ namespace Ticket_API.Controllers
 
             return NotFound();
         }
+
+
+       
 
 
     }
