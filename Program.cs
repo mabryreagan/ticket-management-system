@@ -12,7 +12,7 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 builder.Services.AddScoped<IAuthService, AuthService>();
-
+builder.Services.AddScoped<ITicketService, TicketService>();
 
 // Register DbContext
 builder.Services.AddDbContext<TicketDbContext>(opt =>

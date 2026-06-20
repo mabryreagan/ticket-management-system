@@ -87,15 +87,43 @@ namespace Ticket_API.Services
 
         }
 
+       public async Task<TicketResponseDTO?> UpdateTicket(int id, UpdateTicketDTO ticket)
+        {
+            Ticket? result = await _dbContext.Tickets
+            .Where(t => t.Id == id)
+            .FirstOrDefaultAsync();
 
+            if (result == null)
+            {
+                return null;
+            }
 
+            result.Title = ticket.Title ?? result.Title;
+            result.Description = ticket.Description ?? result.Description;
+            result.Status = ticket.Status ?? result.Status;
+            result.Priority = ticket.Priority ?? result.Priority;
+            result.AssignedToUserId = ticket.AssignedToUserId ?? result.AssignedToUserId;
 
+            await _dbContext.SaveChangesAsync();
 
+            TicketResponseDTO response = new TicketResponseDTO
+            {
+                Id = result.Id,
+                Title = result.Title,
+                Description = result.Description,
+                CreatedDate = result.CreatedDate,
+                Priority = result.Priority,
+                Status = result.Status,
+                CreatedByUserId = result.CreatedByUserId,
+                AssignedToUserId = result.AssignedToUserId
+            };
 
+            return response;
+
+        }
 
         /*
-        Task<TicketResponseDTO?> UpdateTicket(int id, UpdateTicketDTO ticket);
         Task<bool> DeleteTicket(int id);
         */
     }
-}
+    }

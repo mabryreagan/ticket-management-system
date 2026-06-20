@@ -4,6 +4,7 @@ using System.Collections;
 using Ticket_API.Data;
 using Ticket_API.DTO;
 using Ticket_API.Models;
+using Ticket_API.Services;
 
 namespace Ticket_API.Controllers
 {
@@ -13,11 +14,13 @@ namespace Ticket_API.Controllers
     [Route("api/[controller]")]
     public class TicketsController : ControllerBase
     {
-        TicketDbContext _dbContext;
+     
+        private readonly ITicketService _ticketService;
 
-        public TicketsController(TicketDbContext dbContext)
+        public TicketsController(ITicketService tkServices)
         {
-            _dbContext = dbContext;
+           
+            _ticketService = tkServices;
         }
 
 
@@ -26,19 +29,7 @@ namespace Ticket_API.Controllers
         public async Task<IActionResult> GetTickets()
         {
 
-            var result = await _dbContext.Tickets
-                .Select(t => new TicketResponseDTO
-                {
-                    Id = t.Id,
-                    Title = t.Title,
-                    Description = t.Description,
-                    CreatedDate = t.CreatedDate,
-                    Priority = t.Priority,
-                    Status = t.Status,
-                    CreatedByUserId = t.CreatedByUserId,
-                    AssignedToUserId = t.AssignedToUserId
-                }).ToListAsync();
-            
+            var result = await _ticketService.GetTickets();
             return Ok(result);
             
         }
@@ -48,27 +39,15 @@ namespace Ticket_API.Controllers
         [HttpGet("{id}")]
         public async Task<IActionResult> GetTicketById(int id)
         {
-            var ticket = await _dbContext.Tickets
-                .Where(t => t.Id == id)
-                .Select(t => new TicketResponseDTO
-                {
-                    Id = t.Id,
-                    Title = t.Title,
-                    Description = t.Description,
-                    CreatedDate = t.CreatedDate,
-                    Priority = t.Priority,
-                    Status = t.Status,
-                    CreatedByUserId = t.CreatedByUserId,
-                    AssignedToUserId = t.AssignedToUserId
-                }).FirstOrDefaultAsync();
 
-                
-            if(ticket == null)
+            var ticketResponseDTO = await _ticketService.GetTicketById(id);
+
+            if(ticketResponseDTO == null)
             {
                 return NotFound();
             }
 
-            return Ok(ticket);
+            return Ok(ticketResponseDTO);
 
         }
 
@@ -76,66 +55,22 @@ namespace Ticket_API.Controllers
         [HttpPost]
         public async Task<IActionResult> InsertTicket(CreateTicketDTO ticket)
         {
-            Ticket newTicket = new Ticket
-            {
-                Title = ticket.Title,
-                Description = ticket.Description,
-                Priority = ticket.Priority,
-                CreatedByUserId = ticket.CreatedByUserId,
-                AssignedToUserId = ticket.AssignedToUserId
-            };
-
-            await _dbContext.Tickets.AddAsync(newTicket);
-            await _dbContext.SaveChangesAsync();
-
-            TicketResponseDTO response = new TicketResponseDTO
-            {
-                Id = newTicket.Id,
-                Title = newTicket.Title,
-                Description = newTicket.Description,
-                CreatedDate = newTicket.CreatedDate,
-                Priority = newTicket.Priority,
-                Status = newTicket.Status,
-                CreatedByUserId = newTicket.CreatedByUserId,
-                AssignedToUserId = newTicket.AssignedToUserId
-            };
+           var response = await _ticketService.InsertTicket(ticket);
 
             return Ok(response);
         }
 
 
+
+
+
+
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdateTicket(int id, UpdateTicketDTO ticket)
         {
-            Ticket? result = await _dbContext.Tickets
-                .Where(t => t.Id == id)
-                .FirstOrDefaultAsync();
-
-            if (result == null)
-            {
+            var response = await _ticketService.UpdateTicket(id, ticket);
+            if(response == null)
                 return NotFound();
-            }
-
-            result.Title = ticket.Title ?? result.Title;
-            result.Description = ticket.Description ?? result.Description;
-            result.Status = ticket.Status ?? result.Status;
-            result.Priority = ticket.Priority ?? result.Priority;
-            result.AssignedToUserId = ticket.AssignedToUserId ?? result.AssignedToUserId;
-
-            await _dbContext.SaveChangesAsync();
-
-            TicketResponseDTO response = new TicketResponseDTO
-            {
-                Id = result.Id,
-                Title = result.Title,
-                Description = result.Description,
-                CreatedDate = result.CreatedDate,
-                Priority = result.Priority,
-                Status = result.Status,
-                CreatedByUserId = result.CreatedByUserId,
-                AssignedToUserId = result.AssignedToUserId
-            };
-
             return Ok(response);
         }
 
