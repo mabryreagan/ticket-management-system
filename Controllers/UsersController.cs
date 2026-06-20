@@ -19,6 +19,9 @@ namespace Ticket_API.Controllers
         }
 
 
+
+
+
         [HttpGet]
         public async Task<IActionResult> GetUsers()
         {
@@ -35,6 +38,10 @@ namespace Ticket_API.Controllers
             return Ok(returnList);
         }
 
+
+
+
+
         [HttpGet("{id}")]
         public async Task<IActionResult> GetUserById(int id)
         {
@@ -50,6 +57,12 @@ namespace Ticket_API.Controllers
                         }).FirstOrDefaultAsync();
                    return result == null? NotFound() : Ok(result); 
         }
+
+
+
+
+
+
 
         [HttpPut("{id}/role")]
         public async Task<IActionResult> UpdateUserRole(int id, UpdateUserRoleDTO request)
@@ -77,6 +90,10 @@ namespace Ticket_API.Controllers
 
             return Ok(response);
         }
+
+
+
+
 
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteUser(int id)

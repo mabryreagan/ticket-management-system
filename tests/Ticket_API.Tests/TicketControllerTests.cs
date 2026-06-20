@@ -4,6 +4,7 @@ using Ticket_API.Controllers;
 using Ticket_API.Data;
 using Ticket_API.DTO;
 using Ticket_API.Models;
+using Ticket_API.Services;
 namespace Ticket_API.Tests;
 
 public class TicketControllerTests
@@ -17,7 +18,9 @@ public class TicketControllerTests
 
         var dbContext = new TicketDbContext(options);
 
-        var controller = new TicketsController(dbContext);
+        var ticketService = new TicketService(dbContext);
+
+        var controller = new TicketsController(ticketService);
 
         IActionResult result = await controller.GetTicketById(999);
 
@@ -49,7 +52,10 @@ public class TicketControllerTests
         dbContext.Tickets.Add(ticket);
         await dbContext.SaveChangesAsync();
 
-        var controller = new TicketsController(dbContext);
+        var ticketService = new TicketService(dbContext);
+
+        var controller = new TicketsController(ticketService);
+
 
         IActionResult result = await controller.GetTicketById(ticket.Id);
 
@@ -79,7 +85,10 @@ public class TicketControllerTests
 
         var dbContext = new TicketDbContext(options);
 
-        var controller = new TicketsController(dbContext);
+        var ticketService = new TicketService(dbContext);
+
+        var controller = new TicketsController(ticketService);
+
 
         CreateTicketDTO request = new CreateTicketDTO
         {
@@ -130,7 +139,10 @@ public class TicketControllerTests
         dbContext.Tickets.Add(ticket);
         await dbContext.SaveChangesAsync();
 
-        var controller = new TicketsController(dbContext);
+        var ticketService = new TicketService(dbContext);
+
+        var controller = new TicketsController(ticketService);
+
 
         UpdateTicketDTO request = new UpdateTicketDTO
         {
@@ -177,7 +189,10 @@ public class TicketControllerTests
         dbContext.Tickets.Add(ticket);
         await dbContext.SaveChangesAsync();
 
-        var controller = new TicketsController(dbContext);
+        var ticketService = new TicketService(dbContext);
+
+        var controller = new TicketsController(ticketService);
+
 
         IActionResult result = await controller.DeleteTicket(ticket.Id);
 

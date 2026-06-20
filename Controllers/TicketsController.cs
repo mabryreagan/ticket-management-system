@@ -32,6 +32,7 @@ namespace Ticket_API.Controllers
 
 
 
+
         [HttpGet("{id}")]
         public async Task<IActionResult> GetTicketById(int id)
         {
@@ -48,6 +49,8 @@ namespace Ticket_API.Controllers
         }
 
 
+
+
         [HttpPost]
         public async Task<IActionResult> InsertTicket(CreateTicketDTO ticket)
         {
@@ -55,6 +58,8 @@ namespace Ticket_API.Controllers
 
             return Ok(response);
         }
+
+
 
 
 
@@ -68,6 +73,9 @@ namespace Ticket_API.Controllers
             
             return Ok(response);
         }
+
+
+
 
 
         [HttpDelete("{id}")]
