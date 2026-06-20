@@ -24,7 +24,7 @@ namespace Ticket_API.Services
 
 
             var results = await  _dbContext.Tickets
-                .OrderBy (ticket => ticket.CreatedDate)
+                .OrderByDescending (ticket => ticket.CreatedDate)
                 .Select(ticket => new TicketRowDTO
             {
                 Id = ticket.Id,
