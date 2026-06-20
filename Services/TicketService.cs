@@ -13,10 +13,10 @@ namespace Ticket_API.Services
         public TicketService(TicketDbContext ticketDbContext)
         {
             _dbContext = ticketDbContext;
-        
+
         }
 
-       public async Task<List<TicketResponseDTO>> GetTickets()
+        public async Task<List<TicketResponseDTO>> GetTickets()
         {
             var result = await _dbContext.Tickets
                 .Select(t => new TicketResponseDTO
@@ -87,7 +87,7 @@ namespace Ticket_API.Services
 
         }
 
-       public async Task<TicketResponseDTO?> UpdateTicket(int id, UpdateTicketDTO ticket)
+        public async Task<TicketResponseDTO?> UpdateTicket(int id, UpdateTicketDTO ticket)
         {
             Ticket? result = await _dbContext.Tickets
             .Where(t => t.Id == id)
@@ -122,8 +122,24 @@ namespace Ticket_API.Services
 
         }
 
-        /*
-        Task<bool> DeleteTicket(int id);
-        */
+
+        public async Task<bool> DeleteTicket(int id)
+        {
+            Ticket? ticket = await _dbContext.Tickets
+                .Where(t => t.Id == id)
+                .FirstOrDefaultAsync();
+
+            if (ticket == null)
+            {
+                return false; 
+            }
+
+            _dbContext.Tickets.Remove(ticket);
+            await _dbContext.SaveChangesAsync();
+
+            return true;
+
+        }
+
     }
-    }
+}

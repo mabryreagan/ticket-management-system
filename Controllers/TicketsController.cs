@@ -1,9 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using System.Collections;
-using Ticket_API.Data;
 using Ticket_API.DTO;
-using Ticket_API.Models;
 using Ticket_API.Services;
 
 namespace Ticket_API.Controllers
@@ -62,40 +58,29 @@ namespace Ticket_API.Controllers
 
 
 
-
-
-
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdateTicket(int id, UpdateTicketDTO ticket)
         {
             var response = await _ticketService.UpdateTicket(id, ticket);
+            
             if(response == null)
                 return NotFound();
+            
             return Ok(response);
         }
-
-
-
-
-
 
 
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteTicket(int id)
         {
-            Ticket? ticket = await _dbContext.Tickets
-                .Where(t => t.Id == id)
-                .FirstOrDefaultAsync();
+            var result = await _ticketService.DeleteTicket(id);
 
-            if (ticket == null)
-            {
-                return NotFound();
+            if (result)
+            { 
+                return Ok(); 
             }
 
-            _dbContext.Tickets.Remove(ticket);
-            await _dbContext.SaveChangesAsync();
-
-            return Ok();
+            return NotFound();
         }
 
 
