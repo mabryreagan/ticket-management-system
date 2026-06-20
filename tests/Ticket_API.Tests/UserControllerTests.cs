@@ -9,11 +9,22 @@ using Ticket_API.Controllers;
 using Ticket_API.Data;
 using Ticket_API.DTO;
 using Ticket_API.Models;
+using Ticket_API.Services;
 
 namespace Ticket_API.Tests
 {
     public class UserControllerTests
     {
+
+        IUserService _userService;
+
+        public UserControllerTests(IUserService userService)
+        {
+            _userService = userService;
+        
+        }
+
+
         [Fact]
         public async Task GetUsers_ReturnsOk_WithUserResponseDTOList()
         {
@@ -22,7 +33,10 @@ namespace Ticket_API.Tests
                 .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
                 .Options;
 
+
             var dbContext = new TicketDbContext(options);
+
+            
 
             dbContext.Users.Add(new User
             {
@@ -34,7 +48,7 @@ namespace Ticket_API.Tests
 
             await dbContext.SaveChangesAsync();
 
-            UsersController controller = new UsersController(dbContext);
+            UsersController controller = new UsersController(_userService);
             
             
             //Act
@@ -63,7 +77,7 @@ namespace Ticket_API.Tests
 
             var dbContext = new TicketDbContext(options);
 
-            UsersController controller = new UsersController(dbContext);
+            UsersController controller = new UsersController(_userService);
 
             //Act
             IActionResult result = await controller.GetUserById(999);
@@ -93,7 +107,7 @@ namespace Ticket_API.Tests
             dbContext.Users.Add(user);
             await dbContext.SaveChangesAsync();
 
-            UsersController controller = new UsersController(dbContext);
+            UsersController controller = new UsersController(_userService);
 
             UpdateUserRoleDTO request = new UpdateUserRoleDTO
             {
@@ -137,7 +151,7 @@ namespace Ticket_API.Tests
             dbContext.Users.Add(user);
             await dbContext.SaveChangesAsync();
 
-            UsersController controller = new UsersController(dbContext);
+            UsersController controller = new UsersController(_userService);
 
             //Act
             IActionResult result = await controller.DeleteUser(user.Id);

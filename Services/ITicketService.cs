@@ -1,4 +1,5 @@
 ﻿using Ticket_API.DTO;
+using Ticket_API.Models;
 
 namespace Ticket_API.Services
 {
@@ -10,6 +11,7 @@ namespace Ticket_API.Services
         Task<TicketResponseDTO?> UpdateTicket(int id, UpdateTicketDTO ticket);
         Task<bool> DeleteTicket(int id);
 
+        //Task<List<TicketResponseDTO>> SearchTickets(string? term, TicketStatus? status, TicketSeverity? priority);
 
 
     }
