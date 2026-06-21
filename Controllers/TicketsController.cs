@@ -69,30 +69,35 @@ namespace Ticket_API.Controllers
 
 
 
+        
 
-        [HttpPut("{id}")]
-        public async Task<IActionResult> UpdateTicket(int id, UpdateTicketDTO ticket)
+        [HttpPatch("{id}/status")]
+        public async Task<IActionResult> UpdateTicketStatus(int id, UpdateTicketStatusDTO statusDTO)
         {
-            var response = await _ticketService.UpdateTicket(id, ticket);
-            
+
+           var response = await _ticketService.UpdateTicketStatus(id, statusDTO);
+
             if(response == null)
+            {
                 return NotFound();
-            
+            }
+
             return Ok(response);
         }
 
 
+        [HttpPatch("{id}/assign")]
+        public async Task<IActionResult> AssignTicket(int id, AssignTicketDTO assignTicketDTO)
+        {
+            var response = await _ticketService.AssignTicket(id, assignTicketDTO);
 
+            if (response == null)
+            {
+                return NotFound();
+            }
 
-        //update ticket /admi
-
-        //assign ticket /admin
-
-        //update ticket /tech
-
-
-
-
+            return Ok(response);
+        }
 
 
 
@@ -108,9 +113,6 @@ namespace Ticket_API.Controllers
 
             return NotFound();
         }
-
-
-       
 
 
     }

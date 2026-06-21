@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿
+using Microsoft.EntityFrameworkCore;
 using Ticket_API.Data;
 using Ticket_API.DTO;
 using Ticket_API.Models;
@@ -63,9 +64,9 @@ namespace Ticket_API.Services
                 Title = request.Title,
                 Description = request.Description,
                 Priority = request.Priority,
-            
+
             };
-            
+
             await _dbContext.Tickets.AddAsync(newTicket);
             await _dbContext.SaveChangesAsync();
 
@@ -86,42 +87,6 @@ namespace Ticket_API.Services
 
         }
 
-        public async Task<TicketResponseDTO?> UpdateTicket(int id, UpdateTicketDTO request)
-        {
-            Ticket? result = await _dbContext.Tickets
-            .Where(t => t.Id == id)
-            .FirstOrDefaultAsync();
-
-            if (result == null)
-            {
-                return null;
-            }
-
-            result.Title = request.Title ?? result.Title;
-            result.Description = request.Description ?? result.Description;
-            result.Status = request.Status ?? result.Status;
-            result.Priority = request.Priority ?? result.Priority;
-           
-
-            await _dbContext.SaveChangesAsync();
-
-            TicketResponseDTO response = new TicketResponseDTO
-            {
-                Id = result.Id,
-                Title = result.Title,
-                Description = result.Description,
-                CreatedDate = result.CreatedDate,
-                Priority = result.Priority,
-                Status = result.Status,
-                CreatedByUserId = result.CreatedByUserId,
-                AssignedToUserId = result.AssignedToUserId
-            };
-
-            return response;
-
-        }
-
-
         public async Task<bool> DeleteTicket(int id)
         {
             Ticket? ticket = await _dbContext.Tickets
@@ -130,7 +95,7 @@ namespace Ticket_API.Services
 
             if (ticket == null)
             {
-                return false; 
+                return false;
             }
 
             _dbContext.Tickets.Remove(ticket);
@@ -144,7 +109,7 @@ namespace Ticket_API.Services
         {
             var query = _dbContext.Tickets.AsQueryable();
 
-            
+
 
             if (!string.IsNullOrWhiteSpace(term))
             {
@@ -184,5 +149,74 @@ namespace Ticket_API.Services
         }
 
 
+        public async Task<TicketResponseDTO?> UpdateTicketStatus(int id, UpdateTicketStatusDTO dto)
+        {
+            var ticket = await _dbContext.Tickets
+                .Where(t => t.Id == id).FirstOrDefaultAsync();
+
+            if (ticket == null) 
+            {
+                return null;
+            }
+            
+            ticket.Status = dto.Status;
+            
+            await _dbContext.SaveChangesAsync();
+
+             TicketResponseDTO response = new TicketResponseDTO
+            {
+                    Id = ticket.Id,
+                    Title = ticket.Title,
+                    Description = ticket.Description, 
+                    CreatedDate = ticket.CreatedDate,
+                    Priority = ticket.Priority,
+                    Status = ticket.Status,
+                    CreatedByUserId = ticket.CreatedByUserId,
+                    AssignedToUserId= ticket.AssignedToUserId
+
+            };
+
+            return response;
+
+
+        }
+
+        public async Task<TicketResponseDTO?> AssignTicket(int id, AssignTicketDTO dto)
+        {
+            Ticket? ticket = await _dbContext.Tickets
+                .Where(t => t.Id == id)
+                .FirstOrDefaultAsync();
+
+            if (ticket == null)
+            {
+                return null;
+            }
+
+            bool userExists = await _dbContext.Users
+                .AnyAsync(user => user.Id == dto.AssignedToUserId);
+
+            if (!userExists)
+            {
+                return null;
+            }
+
+            ticket.AssignedToUserId = dto.AssignedToUserId;
+
+            await _dbContext.SaveChangesAsync();
+
+            TicketResponseDTO response = new TicketResponseDTO
+            {
+                Id = ticket.Id,
+                Title = ticket.Title,
+                Description = ticket.Description,
+                CreatedDate = ticket.CreatedDate,
+                Priority = ticket.Priority,
+                Status = ticket.Status,
+                CreatedByUserId = ticket.CreatedByUserId,
+                AssignedToUserId = ticket.AssignedToUserId
+            };
+
+            return response;
+        }
     }
 }
