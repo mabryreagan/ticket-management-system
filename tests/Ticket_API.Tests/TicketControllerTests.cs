@@ -199,6 +199,53 @@ public class TicketControllerTests
         Assert.IsType<OkResult>(result);
 
         Ticket? deletedTicket = await dbContext.Tickets.FirstOrDefaultAsync(t => t.Id == ticket.Id);
+    
         Assert.Null(deletedTicket);
     }
+
+
+    [Fact]
+    public async Task SearchTickets_ReturnsOk_WithMatchingTickets()
+    {
+        var options = new DbContextOptionsBuilder<TicketDbContext>()
+            .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
+            .Options;
+
+        var dbContext = new TicketDbContext(options);
+
+        Ticket printerTicket = new Ticket
+        {
+            Title = "Printer not working",
+            Description = "The HR printer is jammed",
+            Priority = TicketSeverity.High,
+            Status = TicketStatus.Open
+        };
+
+        Ticket laptopTicket = new Ticket
+        {
+            Title = "Laptop issue",
+            Description = "User cannot log in",
+            Priority = TicketSeverity.Low,
+            Status = TicketStatus.Open
+        };
+
+        dbContext.Tickets.Add(printerTicket);
+        dbContext.Tickets.Add(laptopTicket);
+        await dbContext.SaveChangesAsync();
+
+        var ticketService = new TicketService(dbContext);
+
+        var controller = new TicketsController(ticketService);
+
+        IActionResult result = await controller.SearchTickets("printer", null, null);
+
+        OkObjectResult okResult = Assert.IsType<OkObjectResult>(result);
+        List<TicketResponseDTO> response = Assert.IsType<List<TicketResponseDTO>>(okResult.Value);
+
+        Assert.Single(response);
+        Assert.Equal(printerTicket.Id, response[0].Id);
+        Assert.Equal("Printer not working", response[0].Title);
+    }
+
+
 }

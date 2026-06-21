@@ -10,11 +10,14 @@ namespace Ticket_API.Models
         public UserRole Role { get; set; } = UserRole.User;
 
 
+
+
+
         [InverseProperty("CreatedByUser")]
-        public List<Ticket> CreatedTickets { get; set; } = new List<Ticket>();
+        public List<Ticket>? CreatedTickets { get; set; } = new List<Ticket>();
 
         [InverseProperty("AssignedToUser")]
-        public List<Ticket> AssignedTickets { get; set; } = new List<Ticket>();
+        public List<Ticket>? AssignedTickets { get; set; } = new List<Ticket>();
 
     }
 

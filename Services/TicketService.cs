@@ -56,17 +56,16 @@ namespace Ticket_API.Services
 
         }
 
-        public async Task<TicketResponseDTO> InsertTicket(CreateTicketDTO ticket)
+        public async Task<TicketResponseDTO> InsertTicket(CreateTicketDTO request)
         {
             Ticket newTicket = new Ticket
             {
-                Title = ticket.Title,
-                Description = ticket.Description,
-                Priority = ticket.Priority,
-                CreatedByUserId = ticket.CreatedByUserId,
-                AssignedToUserId = ticket.AssignedToUserId
+                Title = request.Title,
+                Description = request.Description,
+                Priority = request.Priority,
+            
             };
-
+            
             await _dbContext.Tickets.AddAsync(newTicket);
             await _dbContext.SaveChangesAsync();
 
@@ -87,7 +86,7 @@ namespace Ticket_API.Services
 
         }
 
-        public async Task<TicketResponseDTO?> UpdateTicket(int id, UpdateTicketDTO ticket)
+        public async Task<TicketResponseDTO?> UpdateTicket(int id, UpdateTicketDTO request)
         {
             Ticket? result = await _dbContext.Tickets
             .Where(t => t.Id == id)
@@ -98,11 +97,11 @@ namespace Ticket_API.Services
                 return null;
             }
 
-            result.Title = ticket.Title ?? result.Title;
-            result.Description = ticket.Description ?? result.Description;
-            result.Status = ticket.Status ?? result.Status;
-            result.Priority = ticket.Priority ?? result.Priority;
-            result.AssignedToUserId = ticket.AssignedToUserId ?? result.AssignedToUserId;
+            result.Title = request.Title ?? result.Title;
+            result.Description = request.Description ?? result.Description;
+            result.Status = request.Status ?? result.Status;
+            result.Priority = request.Priority ?? result.Priority;
+           
 
             await _dbContext.SaveChangesAsync();
 

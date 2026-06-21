@@ -16,12 +16,14 @@ namespace Ticket_API.Models
 
         public TicketStatus Status { get; set; } = TicketStatus.Open;
 
-       
+
 
         public int? CreatedByUserId { get; set; }
 
         [ForeignKey("CreatedByUserId")]
         public User? CreatedByUser { get; set; }
+
+
 
         public int? AssignedToUserId { get; set; }
 

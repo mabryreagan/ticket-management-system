@@ -15,6 +15,6 @@ namespace Ticket_API.DTO
 
         public TicketStatus? Status { get; set; }
 
-        public int? AssignedToUserId { get; set; }
+     
     }
 }

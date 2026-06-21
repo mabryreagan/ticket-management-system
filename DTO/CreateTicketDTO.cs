@@ -17,9 +17,7 @@ namespace Ticket_API.DTO
 
         public TicketSeverity Priority { get; set; } = TicketSeverity.Low;
 
-        public int? CreatedByUserId { get; set; }
-
-        public int? AssignedToUserId { get; set; }
+  
     }
 
 

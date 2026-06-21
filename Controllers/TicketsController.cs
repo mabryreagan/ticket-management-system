@@ -82,7 +82,18 @@ namespace Ticket_API.Controllers
         }
 
 
-   
+
+
+        //update ticket /admi
+
+        //assign ticket /admin
+
+        //update ticket /tech
+
+
+
+
+
 
 
         [HttpDelete("{id}")]
