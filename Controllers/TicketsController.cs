@@ -101,18 +101,6 @@ namespace Ticket_API.Controllers
 
 
 
-        [HttpDelete("{id}")]
-        public async Task<IActionResult> DeleteTicket(int id)
-        {
-            var result = await _ticketService.DeleteTicket(id);
-
-            if (result)
-            { 
-                return Ok(); 
-            }
-
-            return NotFound();
-        }
 
         [HttpPatch("{id}/admin")]
         public async Task<IActionResult> AdminUpdateTicket(int id, AdminUpdateTicketDTO dto)
@@ -128,5 +116,17 @@ namespace Ticket_API.Controllers
         }
 
 
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeleteTicket(int id)
+        {
+            var result = await _ticketService.DeleteTicket(id);
+
+            if (result)
+            {
+                return Ok();
+            }
+
+            return NotFound();
+        }
     }
 }
