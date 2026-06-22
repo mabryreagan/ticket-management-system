@@ -4,7 +4,7 @@ using Ticket_API.Models;
 
 namespace Ticket_API.DTO
 {
-    public class UpdateUserRoleDTO
+    public class UserUpdateRoleDTO
       {
         public UserRole Role { get; set; }
       }

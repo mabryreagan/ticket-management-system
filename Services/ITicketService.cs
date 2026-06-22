@@ -7,17 +7,17 @@ namespace Ticket_API.Services
     {
         Task<List<TicketResponseDTO>> GetTickets();
         Task<TicketResponseDTO?> GetTicketById(int id);
-        Task<TicketResponseDTO> InsertTicket(CreateTicketDTO ticket);
+        Task<TicketResponseDTO> InsertTicket(TicketCreateDTO ticket);
      
         Task<bool> DeleteTicket(int id);
 
         Task<List<TicketResponseDTO>> SearchTickets(string? term, TicketStatus? status, TicketSeverity? priority);
 
-        Task<TicketResponseDTO?> UpdateTicketStatus(int id, UpdateTicketStatusDTO dto);
+        Task<TicketResponseDTO?> UpdateTicketStatus(int id, TicketUpdateStatusDTO dto);
 
-        Task<TicketResponseDTO?> AssignTicket(int id, AssignTicketDTO dto);
+        Task<TicketResponseDTO?> AssignTicket(int id, TicketAssignDTO dto);
 
-        Task<TicketResponseDTO?> AdminUpdateTicket(int id, AdminUpdateTicketDTO dto);
+        Task<TicketResponseDTO?> UpdateTicketAdmin(int id, TicketAdminUpdateDTO dto);
 
     }
 }

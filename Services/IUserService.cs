@@ -6,7 +6,7 @@ namespace Ticket_API.Services
     {
         Task<List<UserResponseDTO>> GetUsers();
         Task<UserResponseDTO?> GetUserById(int id);
-        Task<UserResponseDTO?> UpdateUserRole(int id, UpdateUserRoleDTO request);
+        Task<UserResponseDTO?> UpdateUserRole(int id, UserUpdateRoleDTO request);
         Task<bool> DeleteUser(int id);
     }
 }

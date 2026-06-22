@@ -18,9 +18,9 @@ namespace Ticket_API.Controllers
 
 
         [HttpPost("register")]
-        public async Task<IActionResult> Register(RegisterUserRequestDTO request)
+        public async Task<IActionResult> Register(UserRegisterRequestDTO request)
         {
-            UserResponseDTO? response = await _authService.RegisterUser(request);
+            UserRegisterResponseDTO? response = await _authService.RegisterUser(request);
 
             if (response == null)
             {
@@ -33,7 +33,7 @@ namespace Ticket_API.Controllers
         [HttpPost("login")]
         public async Task<IActionResult> Login(UserLoginRequestDTO request)
         {
-            UserResponseDTO? response = await _authService.LoginUser(request);
+            UserLoginResponseDTO? response = await _authService.LoginUser(request);
 
             if (response == null)
             {

@@ -3,6 +3,7 @@ using Ticket_API.Data;
 using Ticket_API.Models;
 using Ticket_API.Services;
 using Ticket_API.DTO;
+using Microsoft.Extensions.Configuration;
 
 namespace Ticket_API.Tests
 {
@@ -16,12 +17,23 @@ namespace Ticket_API.Tests
                 .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
                 .Options;
 
-            var dbContext = new TicketDbContext(options);
+            IConfiguration configuration = new ConfigurationBuilder()
+             .AddInMemoryCollection(new Dictionary<string, string?>
+    {
+               { "Jwt:Key", "ThisIsMyLongDevelopmentJwtSecretKeyForTicketAPI12345" },
+               { "Jwt:Issuer", "TicketAPI" },
+               { "Jwt:Audience", "TicketAPIUsers" }
+                })
+                  .Build();
 
-            IAuthService authService = new AuthService(dbContext);
+            var dbContext = new TicketDbContext(options);
+           
+
+
+            IAuthService authService = new AuthService(dbContext , configuration);
 
          
-            RegisterUserRequestDTO request = new RegisterUserRequestDTO
+            UserRegisterRequestDTO request = new UserRegisterRequestDTO
             {
                 Name = "Test User",
                 Email = "test@example.com",
@@ -29,7 +41,7 @@ namespace Ticket_API.Tests
             };
             
             //ACT
-            UserResponseDTO? result = await authService.RegisterUser(request);
+            UserRegisterResponseDTO? result = await authService.RegisterUser(request);
 
             //Assert
             Assert.NotNull(result);
@@ -57,10 +69,19 @@ namespace Ticket_API.Tests
 
             var dbContext = new TicketDbContext(options);
 
-            IAuthService authService = new AuthService(dbContext);
+            IConfiguration configuration = new ConfigurationBuilder()
+     .AddInMemoryCollection(new Dictionary<string, string?>
+     {
+        { "Jwt:Key", "ThisIsMyLongDevelopmentJwtSecretKeyForTicketAPI12345" },
+        { "Jwt:Issuer", "TicketAPI" },
+        { "Jwt:Audience", "TicketAPIUsers" }
+     })
+     .Build();
+
+            IAuthService authService = new AuthService(dbContext, configuration);
 
 
-            RegisterUserRequestDTO request = new RegisterUserRequestDTO
+            UserRegisterRequestDTO request = new UserRegisterRequestDTO
             {
                 Name = "Test User",
                 Email = "test@example.com",
@@ -68,13 +89,13 @@ namespace Ticket_API.Tests
             };
 
             //ACT
-            UserResponseDTO? result = await authService.RegisterUser(request);
+            UserRegisterResponseDTO? result = await authService.RegisterUser(request);
 
             //Assert
             Assert.NotNull(result);
 
             //Arrange
-            RegisterUserRequestDTO request2 = new RegisterUserRequestDTO
+            UserRegisterRequestDTO request2 = new UserRegisterRequestDTO
             {
                 Name = "Test User2",
                 Email = "test@example.com",
@@ -82,7 +103,7 @@ namespace Ticket_API.Tests
             };
 
             //Act
-            UserResponseDTO? result2 = await authService.RegisterUser(request2);
+            UserRegisterResponseDTO? result2 = await authService.RegisterUser(request2);
 
             Assert.Null(result2);
 
@@ -98,16 +119,25 @@ namespace Ticket_API.Tests
 
             var dbContext = new TicketDbContext(options);
 
-            IAuthService authService = new AuthService(dbContext);
+            IConfiguration configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+   {
+               { "Jwt:Key", "ThisIsMyLongDevelopmentJwtSecretKeyForTicketAPI12345" },
+               { "Jwt:Issuer", "TicketAPI" },
+               { "Jwt:Audience", "TicketAPIUsers" }
+               })
+                 .Build();
 
-            RegisterUserRequestDTO registerRequest = new RegisterUserRequestDTO
+            IAuthService authService = new AuthService(dbContext, configuration);
+
+            UserLoginRequestDTO registerRequest = new UserLoginRequestDTO
             {
-                Name = "Test User",
+           
                 Email = "test@example.com",
                 Password = "Password123!"
             };
 
-            UserResponseDTO? registeredUser = await authService.RegisterUser(registerRequest);
+            UserLoginResponseDTO? registeredUser = await authService.LoginUser(registerRequest);
 
             Assert.NotNull(registeredUser);
 
@@ -118,7 +148,7 @@ namespace Ticket_API.Tests
             };
 
             // Act
-            UserResponseDTO? result = await authService.LoginUser(loginRequest);
+            UserLoginResponseDTO? result = await authService.LoginUser(loginRequest);
 
             // Assert
             Assert.NotNull(result);
@@ -142,7 +172,16 @@ namespace Ticket_API.Tests
 
             var dbContext = new TicketDbContext(options);
 
-            IAuthService authService = new AuthService(dbContext);
+            IConfiguration configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+   {
+               { "Jwt:Key", "ThisIsMyLongDevelopmentJwtSecretKeyForTicketAPI12345" },
+               { "Jwt:Issuer", "TicketAPI" },
+               { "Jwt:Audience", "TicketAPIUsers" }
+               })
+                 .Build();
+
+            IAuthService authService = new AuthService(dbContext, configuration);
 
             UserLoginRequestDTO loginRequest = new UserLoginRequestDTO
             {
@@ -151,7 +190,7 @@ namespace Ticket_API.Tests
             };
 
             // Act
-            UserResponseDTO? result = await authService.LoginUser(loginRequest);
+            UserLoginResponseDTO? result = await authService.LoginUser(loginRequest);
 
             // Assert
             Assert.Null(result);
@@ -167,16 +206,25 @@ namespace Ticket_API.Tests
 
             var dbContext = new TicketDbContext(options);
 
-            IAuthService authService = new AuthService(dbContext);
+            IConfiguration configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+   {
+               { "Jwt:Key", "ThisIsMyLongDevelopmentJwtSecretKeyForTicketAPI12345" },
+               { "Jwt:Issuer", "TicketAPI" },
+               { "Jwt:Audience", "TicketAPIUsers" }
+               })
+                 .Build();
 
-            RegisterUserRequestDTO registerRequest = new RegisterUserRequestDTO
+            IAuthService authService = new AuthService(dbContext, configuration);
+
+            UserLoginRequestDTO registerRequest = new UserLoginRequestDTO
             {
-                Name = "Test User",
+               
                 Email = "test@example.com",
                 Password = "Password123!"
             };
 
-            UserResponseDTO? registeredUser = await authService.RegisterUser(registerRequest);
+            UserLoginResponseDTO? registeredUser = await authService.LoginUser(registerRequest);
 
             Assert.NotNull(registeredUser);
 
@@ -187,7 +235,7 @@ namespace Ticket_API.Tests
             };
 
             // Act
-            UserResponseDTO? result = await authService.LoginUser(loginRequest);
+            UserLoginResponseDTO? result = await authService.LoginUser(loginRequest);
 
             // Assert
             Assert.Null(result);

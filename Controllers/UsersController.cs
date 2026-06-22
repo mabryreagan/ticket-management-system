@@ -48,7 +48,7 @@ namespace Ticket_API.Controllers
 
 
         [HttpPut("{id}/role")]
-        public async Task<IActionResult> UpdateUserRole(int id, UpdateUserRoleDTO request)
+        public async Task<IActionResult> UpdateUserRole(int id, UserUpdateRoleDTO request)
         {
             var response = await _userService.UpdateUserRole(id, request);
 

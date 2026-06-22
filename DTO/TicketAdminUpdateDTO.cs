@@ -3,7 +3,7 @@ using Ticket_API.Models;
 
 namespace Ticket_API.DTO
 {
-    public class AdminUpdateTicketDTO
+    public class TicketAdminUpdateDTO
     {
         [StringLength(100)]
         public string? Title { get; set; }

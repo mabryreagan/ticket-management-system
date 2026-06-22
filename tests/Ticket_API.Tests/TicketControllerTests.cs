@@ -90,7 +90,7 @@ public class TicketControllerTests
         var controller = new TicketsController(ticketService);
 
 
-        CreateTicketDTO request = new CreateTicketDTO
+        TicketCreateDTO request = new TicketCreateDTO
         {
             Title = "New Ticket",
             Description = "Created from test",
@@ -144,7 +144,7 @@ public class TicketControllerTests
         var controller = new TicketsController(ticketService);
 
 
-        UpdateTicketDTO request = new UpdateTicketDTO
+        TicketAdminUpdateDTO request = new TicketAdminUpdateDTO
         {
             Title = "Updated Title",
             Description = "Updated description",
@@ -152,7 +152,7 @@ public class TicketControllerTests
             Status = TicketStatus.InProgress
         };
 
-        IActionResult result = await controller.UpdateTicket(ticket.Id, request);
+        IActionResult result = await controller.AdminUpdateTicket(ticket.Id, request);
 
         OkObjectResult okResult = Assert.IsType<OkObjectResult>(result);
         TicketResponseDTO response = Assert.IsType<TicketResponseDTO>(okResult.Value);

@@ -58,7 +58,7 @@ namespace Ticket_API.Tests
             OkObjectResult okResult = Assert.IsType<OkObjectResult>(result);
            
             //Assert
-            List<UserResponseDTO> users = Assert.IsType<List<UserResponseDTO>>(okResult.Value);
+            List<UserLoginResponseDTO> users = Assert.IsType<List<UserLoginResponseDTO>>(okResult.Value);
             
             
             Assert.Single(users);
@@ -109,7 +109,7 @@ namespace Ticket_API.Tests
 
             UsersController controller = new UsersController(_userService);
 
-            UpdateUserRoleDTO request = new UpdateUserRoleDTO
+            UserUpdateRoleDTO request = new UserUpdateRoleDTO
             {
                 Role = UserRole.Admin
             };
@@ -121,7 +121,7 @@ namespace Ticket_API.Tests
             OkObjectResult okResult = Assert.IsType<OkObjectResult>(result);
             
             
-            UserResponseDTO response = Assert.IsType<UserResponseDTO>(okResult.Value);
+            UserLoginResponseDTO response = Assert.IsType<UserLoginResponseDTO>(okResult.Value);
 
             Assert.Equal(UserRole.Admin, response.Role);
 

@@ -3,7 +3,7 @@ using Ticket_API.Models;
 
 namespace Ticket_API.DTO
 {
-    public class CreateTicketDTO
+    public class TicketCreateDTO
     {
 
         

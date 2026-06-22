@@ -59,7 +59,7 @@ namespace Ticket_API.Controllers
        
 
         [HttpPost]
-        public async Task<IActionResult> InsertTicket(CreateTicketDTO ticket)
+        public async Task<IActionResult> InsertTicket(TicketCreateDTO ticket)
         {
            var response = await _ticketService.InsertTicket(ticket);
 
@@ -72,7 +72,7 @@ namespace Ticket_API.Controllers
         
 
         [HttpPatch("{id}/status")] //For techs to upddate
-        public async Task<IActionResult> UpdateTicketStatus(int id, UpdateTicketStatusDTO statusDTO)
+        public async Task<IActionResult> UpdateTicketStatus(int id, TicketUpdateStatusDTO statusDTO)
         {
 
            var response = await _ticketService.UpdateTicketStatus(id, statusDTO);
@@ -87,7 +87,7 @@ namespace Ticket_API.Controllers
 
 
         [HttpPatch("{id}/assign")] // Allows Admis to assign specific tickets to specifit techs.
-        public async Task<IActionResult> AssignTicket(int id, AssignTicketDTO assignTicketDTO)
+        public async Task<IActionResult> AssignTicket(int id, TicketAssignDTO assignTicketDTO)
         {
             var response = await _ticketService.AssignTicket(id, assignTicketDTO);
 
@@ -103,9 +103,9 @@ namespace Ticket_API.Controllers
 
 
         [HttpPatch("{id}/admin")]
-        public async Task<IActionResult> AdminUpdateTicket(int id, AdminUpdateTicketDTO dto)
+        public async Task<IActionResult> AdminUpdateTicket(int id, TicketAdminUpdateDTO dto)
         {
-            var response = await _ticketService.AdminUpdateTicket(id, dto);
+            var response = await _ticketService.UpdateTicketAdmin(id, dto);
 
             if (response == null)
             {

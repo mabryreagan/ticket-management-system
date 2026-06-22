@@ -52,7 +52,7 @@ namespace Ticket_API.Services
 
 
 
-        public async Task<UserResponseDTO?> UpdateUserRole(int id, UpdateUserRoleDTO request)
+        public async Task<UserResponseDTO?> UpdateUserRole(int id, UserUpdateRoleDTO request)
         {
             User? user = await _dbContext.Users
                 .FirstOrDefaultAsync(user => user.Id == id);

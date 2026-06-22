@@ -3,6 +3,10 @@ using Ticket_API.Data;
 using Microsoft.AspNetCore.Identity;
 using Ticket_API.Models;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Text;
 
 
 
@@ -11,16 +15,18 @@ namespace Ticket_API.Services
     public class AuthService : IAuthService
     {
         private readonly TicketDbContext _dbContext;
+        private readonly IConfiguration _configuration;
 
-        public AuthService(TicketDbContext ticketDbContext)
+        public AuthService(TicketDbContext ticketDbContext, IConfiguration configuration)
         {
             _dbContext = ticketDbContext;
+            _configuration = configuration;
         }
 
 
 
 
-        public async Task<UserResponseDTO?> RegisterUser(RegisterUserRequestDTO request) // Takes a RegisterUser DTO
+        public async Task<UserRegisterResponseDTO?> RegisterUser(UserRegisterRequestDTO request) // Takes a RegisterUser DTO
         {
             
             bool emailExist = await _dbContext.Users.Where(u => u.Email == request.Email).AnyAsync();
@@ -39,7 +45,7 @@ namespace Ticket_API.Services
             _dbContext.Users.Add(user);
             await _dbContext.SaveChangesAsync();
 
-            UserResponseDTO response = new UserResponseDTO
+            UserRegisterResponseDTO response = new UserRegisterResponseDTO
             {
                 Id = user.Id,
                 Name = user.Name,
@@ -52,7 +58,7 @@ namespace Ticket_API.Services
 
         }
 
-        public async Task<UserResponseDTO?> LoginUser(UserLoginRequestDTO request)
+        public async Task<UserLoginResponseDTO?> LoginUser(UserLoginRequestDTO request)
         {
             //Determine If User Exists
            User? user = await _dbContext.Users
@@ -69,17 +75,51 @@ namespace Ticket_API.Services
                 return null;
             }
 
-            UserResponseDTO response = new UserResponseDTO
+            string token = CreateToken(user);
+
+
+            UserLoginResponseDTO response = new UserLoginResponseDTO
             {
                 Id = user.Id,
                 Name = user.Name,
                 Email = user.Email,
-                Role = user.Role
+                Role = user.Role,
+                Token = token
             };
 
             return response;
         }
 
+
+        private string CreateToken(User user)
+        {
+            List<Claim> claims = new List<Claim>
+    {
+        new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+        new Claim(ClaimTypes.Email, user.Email),
+        new Claim(ClaimTypes.Role, user.Role.ToString())
+    };
+
+            string? jwtKey = _configuration["Jwt:Key"];
+
+            SymmetricSecurityKey key = new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(jwtKey!));
+
+            SigningCredentials credentials = new SigningCredentials(
+                key,
+                SecurityAlgorithms.HmacSha256);
+
+            JwtSecurityToken token = new JwtSecurityToken(
+                issuer: _configuration["Jwt:Issuer"],
+                audience: _configuration["Jwt:Audience"],
+                claims: claims,
+                expires: DateTime.Now.AddHours(1),
+                signingCredentials: credentials);
+
+            string tokenString = new JwtSecurityTokenHandler().WriteToken(token);
+
+            return tokenString;
+        }
 
 
 

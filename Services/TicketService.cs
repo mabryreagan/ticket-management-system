@@ -57,7 +57,7 @@ namespace Ticket_API.Services
 
         }
 
-        public async Task<TicketResponseDTO> InsertTicket(CreateTicketDTO request)
+        public async Task<TicketResponseDTO> InsertTicket(TicketCreateDTO request)
         {
             Ticket newTicket = new Ticket
             {
@@ -149,7 +149,7 @@ namespace Ticket_API.Services
         }
 
 
-        public async Task<TicketResponseDTO?> UpdateTicketStatus(int id, UpdateTicketStatusDTO dto)
+        public async Task<TicketResponseDTO?> UpdateTicketStatus(int id, TicketUpdateStatusDTO dto)
         {
             var ticket = await _dbContext.Tickets
                 .Where(t => t.Id == id).FirstOrDefaultAsync();
@@ -181,7 +181,7 @@ namespace Ticket_API.Services
 
         }
 
-        public async Task<TicketResponseDTO?> AssignTicket(int id, AssignTicketDTO dto)
+        public async Task<TicketResponseDTO?> AssignTicket(int id, TicketAssignDTO dto)
         {
             Ticket? ticket = await _dbContext.Tickets
                 .Where(t => t.Id == id)
@@ -219,7 +219,7 @@ namespace Ticket_API.Services
             return response;
         }
 
-        public async Task<TicketResponseDTO?> AdminUpdateTicket(int id, AdminUpdateTicketDTO dto)
+        public async Task<TicketResponseDTO?> UpdateTicketAdmin(int id, TicketAdminUpdateDTO dto)
         {
             Ticket? ticket = await _dbContext.Tickets
                 .Where(t => t.Id == id)

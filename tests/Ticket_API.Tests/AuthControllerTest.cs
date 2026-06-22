@@ -15,15 +15,15 @@ namespace Ticket_API.Tests
 
         public class FakeAuthService : IAuthService
         {
-            public UserResponseDTO? RegisterResult { get; set; }
-            public UserResponseDTO? LoginResult { get; set; }
+            public UserRegisterResponseDTO? RegisterResult { get; set; }
+            public UserLoginResponseDTO? LoginResult { get; set; }
 
-            public Task<UserResponseDTO?> RegisterUser(RegisterUserRequestDTO request)
+            public Task<UserRegisterResponseDTO?> RegisterUser(UserRegisterRequestDTO request)
             {
                 return Task.FromResult(RegisterResult);
             }
 
-            public Task<UserResponseDTO?> LoginUser(UserLoginRequestDTO request)
+            public Task<UserLoginResponseDTO?> LoginUser(UserLoginRequestDTO request)
             {
                 return Task.FromResult(LoginResult);
             }
@@ -38,7 +38,7 @@ namespace Ticket_API.Tests
 
             AuthController controller = new AuthController(fakeService);
 
-            RegisterUserRequestDTO request = new RegisterUserRequestDTO
+            UserRegisterRequestDTO request = new UserRegisterRequestDTO
             {
                 Name = "Test User",
                 Email = "test@example.com",
@@ -58,7 +58,7 @@ namespace Ticket_API.Tests
         {
             FakeAuthService fakeService = new FakeAuthService();
 
-            fakeService.RegisterResult = new UserResponseDTO
+            fakeService.RegisterResult = new UserRegisterResponseDTO
             {
                 Id = 1,
                 Name = "Test User",
@@ -68,7 +68,7 @@ namespace Ticket_API.Tests
 
             AuthController controller = new AuthController(fakeService);
 
-            RegisterUserRequestDTO request = new RegisterUserRequestDTO
+            UserRegisterRequestDTO request = new UserRegisterRequestDTO
             {
                 Name = "Test User",
                 Email = "test@example.com",
@@ -85,7 +85,7 @@ namespace Ticket_API.Tests
         {
             FakeAuthService fakeService = new FakeAuthService();
 
-            fakeService.LoginResult = new UserResponseDTO
+            fakeService.LoginResult = new UserLoginResponseDTO
             {
                 Id = 1,
                 Name = "Test User",
