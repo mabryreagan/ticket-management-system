@@ -218,5 +218,50 @@ namespace Ticket_API.Services
 
             return response;
         }
+
+        public async Task<TicketResponseDTO?> AdminUpdateTicket(int id, AdminUpdateTicketDTO dto)
+        {
+            Ticket? ticket = await _dbContext.Tickets
+                .Where(t => t.Id == id)
+                .FirstOrDefaultAsync();
+
+            if (ticket == null)
+            {
+                return null;
+            }
+
+            if (dto.AssignedToUserId != null)
+            {
+                bool userExists = await _dbContext.Users
+                    .AnyAsync(user => user.Id == dto.AssignedToUserId);
+
+                if (!userExists)
+                {
+                    return null;
+                }
+            }
+
+            ticket.Title = dto.Title ?? ticket.Title;
+            ticket.Description = dto.Description ?? ticket.Description;
+            ticket.Priority = dto.Priority ?? ticket.Priority;
+            ticket.Status = dto.Status ?? ticket.Status;
+            ticket.AssignedToUserId = dto.AssignedToUserId ?? ticket.AssignedToUserId;
+
+            await _dbContext.SaveChangesAsync();
+
+            TicketResponseDTO response = new TicketResponseDTO
+            {
+                Id = ticket.Id,
+                Title = ticket.Title,
+                Description = ticket.Description,
+                CreatedDate = ticket.CreatedDate,
+                Priority = ticket.Priority,
+                Status = ticket.Status,
+                CreatedByUserId = ticket.CreatedByUserId,
+                AssignedToUserId = ticket.AssignedToUserId
+            };
+
+            return response;
+        }
     }
 }

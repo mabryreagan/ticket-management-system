@@ -17,6 +17,7 @@ namespace Ticket_API.Services
 
         Task<TicketResponseDTO?> AssignTicket(int id, AssignTicketDTO dto);
 
+        Task<TicketResponseDTO?> AdminUpdateTicket(int id, AdminUpdateTicketDTO dto);
 
     }
 }

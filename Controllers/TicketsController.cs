@@ -71,7 +71,7 @@ namespace Ticket_API.Controllers
 
         
 
-        [HttpPatch("{id}/status")]
+        [HttpPatch("{id}/status")] //For techs to upddate
         public async Task<IActionResult> UpdateTicketStatus(int id, UpdateTicketStatusDTO statusDTO)
         {
 
@@ -86,7 +86,7 @@ namespace Ticket_API.Controllers
         }
 
 
-        [HttpPatch("{id}/assign")]
+        [HttpPatch("{id}/assign")] // Allows Admis to assign specific tickets to specifit techs.
         public async Task<IActionResult> AssignTicket(int id, AssignTicketDTO assignTicketDTO)
         {
             var response = await _ticketService.AssignTicket(id, assignTicketDTO);
@@ -112,6 +112,19 @@ namespace Ticket_API.Controllers
             }
 
             return NotFound();
+        }
+
+        [HttpPatch("{id}/admin")]
+        public async Task<IActionResult> AdminUpdateTicket(int id, AdminUpdateTicketDTO dto)
+        {
+            var response = await _ticketService.AdminUpdateTicket(id, dto);
+
+            if (response == null)
+            {
+                return NotFound();
+            }
+
+            return Ok(response);
         }
 
 
