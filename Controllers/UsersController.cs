@@ -5,6 +5,7 @@ using Ticket_API.Models;
 using Ticket_API.DTO;
 using Microsoft.EntityFrameworkCore;
 using Ticket_API.Services;
+using Microsoft.AspNetCore.Authorization;
 
 namespace Ticket_API.Controllers
 {
@@ -20,9 +21,11 @@ namespace Ticket_API.Controllers
         }
 
 
+        
+        
+        //ENDPOINTS
 
-
-
+        [Authorize(Roles ="Admin")]
         [HttpGet]
         public async Task<IActionResult> GetUsers()
         {
@@ -33,7 +36,7 @@ namespace Ticket_API.Controllers
 
 
 
-
+        [Authorize(Roles ="Admin")]
         [HttpGet("{id}")]
         public async Task<IActionResult> GetUserById(int id)
         {
@@ -46,7 +49,7 @@ namespace Ticket_API.Controllers
 
 
 
-
+        [Authorize(Roles ="Admin")]
         [HttpPut("{id}/role")]
         public async Task<IActionResult> UpdateUserRole(int id, UserUpdateRoleDTO request)
         {
@@ -63,7 +66,7 @@ namespace Ticket_API.Controllers
 
 
 
-
+        [Authorize(Roles ="Admin")]
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteUser(int id)
         {

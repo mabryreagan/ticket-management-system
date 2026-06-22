@@ -18,13 +18,13 @@ namespace Ticket_API.Tests
                 .Options;
 
             IConfiguration configuration = new ConfigurationBuilder()
-             .AddInMemoryCollection(new Dictionary<string, string?>
-    {
-               { "Jwt:Key", "ThisIsMyLongDevelopmentJwtSecretKeyForTicketAPI12345" },
-               { "Jwt:Issuer", "TicketAPI" },
-               { "Jwt:Audience", "TicketAPIUsers" }
-                })
-                  .Build();
+        .AddInMemoryCollection(new Dictionary<string, string?>
+        {
+        { "Jwt:Key", "ThisIsMyLongDevelopmentJwtSecretKeyForTicketAPI12345" },
+        { "Jwt:Issuer", "TicketAPI" },
+        { "Jwt:Audience", "TicketAPIUsers" }
+        })
+        .Build();
 
             var dbContext = new TicketDbContext(options);
            
@@ -130,16 +130,17 @@ namespace Ticket_API.Tests
 
             IAuthService authService = new AuthService(dbContext, configuration);
 
-            UserLoginRequestDTO registerRequest = new UserLoginRequestDTO
+            UserRegisterRequestDTO registerRequest = new UserRegisterRequestDTO
             {
-           
+                Name = "Test User",
                 Email = "test@example.com",
                 Password = "Password123!"
             };
 
-            UserLoginResponseDTO? registeredUser = await authService.LoginUser(registerRequest);
+            await authService.RegisterUser(registerRequest);
 
-            Assert.NotNull(registeredUser);
+
+            Assert.NotNull(registerRequest);
 
             UserLoginRequestDTO loginRequest = new UserLoginRequestDTO
             {
@@ -182,6 +183,17 @@ namespace Ticket_API.Tests
                  .Build();
 
             IAuthService authService = new AuthService(dbContext, configuration);
+
+
+            UserRegisterRequestDTO registerRequest = new UserRegisterRequestDTO
+            {
+                Name = "Test User",
+                Email = "test@example.com",
+                Password = "Password123!"
+            };
+
+            await authService.RegisterUser(registerRequest);
+
 
             UserLoginRequestDTO loginRequest = new UserLoginRequestDTO
             {

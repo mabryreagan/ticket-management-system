@@ -2,6 +2,8 @@
 using Ticket_API.DTO;
 using Ticket_API.Models;
 using Ticket_API.Services;
+using Microsoft.AspNetCore.Authorization;
+
 
 namespace Ticket_API.Controllers
 {
@@ -21,7 +23,9 @@ namespace Ticket_API.Controllers
         }
 
 
-        
+        // ENDPOINTS
+
+
         [HttpGet]
         public async Task<IActionResult> GetTickets()
         {
@@ -30,6 +34,8 @@ namespace Ticket_API.Controllers
             return Ok(result);
             
         }
+
+
 
         [HttpGet("search")]
         public async Task<IActionResult> SearchTickets(string? term, TicketStatus? status, TicketSeverity? priority)
@@ -56,8 +62,9 @@ namespace Ticket_API.Controllers
 
         }
 
-       
 
+
+        [Authorize]
         [HttpPost]
         public async Task<IActionResult> InsertTicket(TicketCreateDTO ticket)
         {
@@ -69,8 +76,8 @@ namespace Ticket_API.Controllers
 
 
 
-        
 
+        [Authorize(Roles ="Technician,Admin")]
         [HttpPatch("{id}/status")] //For techs to upddate
         public async Task<IActionResult> UpdateTicketStatus(int id, TicketUpdateStatusDTO statusDTO)
         {
@@ -86,6 +93,7 @@ namespace Ticket_API.Controllers
         }
 
 
+        [Authorize(Roles ="Admin")]
         [HttpPatch("{id}/assign")] // Allows Admis to assign specific tickets to specifit techs.
         public async Task<IActionResult> AssignTicket(int id, TicketAssignDTO assignTicketDTO)
         {
@@ -101,7 +109,7 @@ namespace Ticket_API.Controllers
 
 
 
-
+        [Authorize(Roles = "Admin")]
         [HttpPatch("{id}/admin")]
         public async Task<IActionResult> AdminUpdateTicket(int id, TicketAdminUpdateDTO dto)
         {
@@ -115,7 +123,7 @@ namespace Ticket_API.Controllers
             return Ok(response);
         }
 
-
+        [Authorize(Roles ="Admin")]
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteTicket(int id)
         {
