@@ -237,7 +237,7 @@ public class TicketControllerTests
 
         var controller = new TicketsController(ticketService);
 
-        IActionResult result = await controller.SearchTickets("printer", null, null);
+        IActionResult result = await controller.SearchTickets("printer",null , null);
 
         OkObjectResult okResult = Assert.IsType<OkObjectResult>(result);
         List<TicketResponseDTO> response = Assert.IsType<List<TicketResponseDTO>>(okResult.Value);

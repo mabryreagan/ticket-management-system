@@ -16,13 +16,7 @@ namespace Ticket_API.Tests
     public class UserControllerTests
     {
 
-        IUserService _userService;
-
-        public UserControllerTests(IUserService userService)
-        {
-            _userService = userService;
-        
-        }
+    
 
 
         [Fact]
@@ -36,7 +30,8 @@ namespace Ticket_API.Tests
 
             var dbContext = new TicketDbContext(options);
 
-            
+            IUserService userService = new UserService(dbContext);
+            UsersController controller = new UsersController(userService);
 
             dbContext.Users.Add(new User
             {
@@ -48,8 +43,7 @@ namespace Ticket_API.Tests
 
             await dbContext.SaveChangesAsync();
 
-            UsersController controller = new UsersController(_userService);
-            
+        
             
             //Act
             IActionResult result = await controller.GetUsers();
@@ -58,7 +52,7 @@ namespace Ticket_API.Tests
             OkObjectResult okResult = Assert.IsType<OkObjectResult>(result);
            
             //Assert
-            List<UserLoginResponseDTO> users = Assert.IsType<List<UserLoginResponseDTO>>(okResult.Value);
+            List<UserResponseDTO> users = Assert.IsType<List<UserResponseDTO>>(okResult.Value);
             
             
             Assert.Single(users);
@@ -66,6 +60,12 @@ namespace Ticket_API.Tests
             Assert.Equal("test@example.com", users[0].Email);
             Assert.Equal(UserRole.User, users[0].Role);
         }
+
+
+
+
+
+
 
         [Fact]
         public async Task GetUserById_ReturnsNotFound_WhenUserDoesNotExist()
@@ -77,7 +77,8 @@ namespace Ticket_API.Tests
 
             var dbContext = new TicketDbContext(options);
 
-            UsersController controller = new UsersController(_userService);
+            IUserService userService = new UserService(dbContext);
+            UsersController controller = new UsersController(userService);
 
             //Act
             IActionResult result = await controller.GetUserById(999);
@@ -85,6 +86,11 @@ namespace Ticket_API.Tests
             //Assert
             Assert.IsType<NotFoundResult>(result);
         }
+
+
+
+
+
 
         [Fact]
         public async Task UpdateUserRole_ReturnsOk_AndUpdatesRole()
@@ -107,7 +113,8 @@ namespace Ticket_API.Tests
             dbContext.Users.Add(user);
             await dbContext.SaveChangesAsync();
 
-            UsersController controller = new UsersController(_userService);
+            IUserService userService = new UserService(dbContext);
+            UsersController controller = new UsersController(userService);
 
             UserUpdateRoleDTO request = new UserUpdateRoleDTO
             {
@@ -121,7 +128,7 @@ namespace Ticket_API.Tests
             OkObjectResult okResult = Assert.IsType<OkObjectResult>(result);
             
             
-            UserLoginResponseDTO response = Assert.IsType<UserLoginResponseDTO>(okResult.Value);
+            UserResponseDTO response = Assert.IsType<UserResponseDTO>(okResult.Value);
 
             Assert.Equal(UserRole.Admin, response.Role);
 
@@ -129,6 +136,12 @@ namespace Ticket_API.Tests
             Assert.NotNull(updatedUser);
             Assert.Equal(UserRole.Admin, updatedUser.Role);
         }
+
+
+
+
+
+
 
         [Fact]
         public async Task DeleteUser_ReturnsOk_AndRemovesUser()
@@ -151,7 +164,8 @@ namespace Ticket_API.Tests
             dbContext.Users.Add(user);
             await dbContext.SaveChangesAsync();
 
-            UsersController controller = new UsersController(_userService);
+            IUserService userService = new UserService(dbContext);
+            UsersController controller = new UsersController(userService);
 
             //Act
             IActionResult result = await controller.DeleteUser(user.Id);

@@ -1,9 +1,9 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Ticket_API.Data;
+using Ticket_API.DTO;
 using Ticket_API.Models;
 using Ticket_API.Services;
-using Ticket_API.DTO;
-using Microsoft.Extensions.Configuration;
 
 namespace Ticket_API.Tests
 {
@@ -229,14 +229,14 @@ namespace Ticket_API.Tests
 
             IAuthService authService = new AuthService(dbContext, configuration);
 
-            UserLoginRequestDTO registerRequest = new UserLoginRequestDTO
+            UserRegisterRequestDTO registerRequest = new UserRegisterRequestDTO
             {
-               
+                Name = "Test Name",
                 Email = "test@example.com",
                 Password = "Password123!"
             };
 
-            UserLoginResponseDTO? registeredUser = await authService.LoginUser(registerRequest);
+            UserRegisterResponseDTO? registeredUser = await authService.RegisterUser(registerRequest);
 
             Assert.NotNull(registeredUser);
 
@@ -248,7 +248,7 @@ namespace Ticket_API.Tests
 
             // Act
             UserLoginResponseDTO? result = await authService.LoginUser(loginRequest);
-
+            
             // Assert
             Assert.Null(result);
         }

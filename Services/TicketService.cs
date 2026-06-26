@@ -110,19 +110,6 @@ namespace Ticket_API.Services
             var query = _dbContext.Tickets.AsQueryable();
 
 
-
-            if (!string.IsNullOrWhiteSpace(term))
-            {
-                string[] searchTerms = term
-                    .ToLower()
-                    .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-
-                query = query.Where(ticket =>
-                    searchTerms.Any(searchTerm =>
-                        ticket.Title.ToLower().Contains(searchTerm) ||
-                        ticket.Description.ToLower().Contains(searchTerm)));
-            }
-
             if (status != null)
             {
                 query = query.Where(ticket => ticket.Status == status);
@@ -133,7 +120,25 @@ namespace Ticket_API.Services
                 query = query.Where(ticket => ticket.Priority == priority);
             }
 
-            return await query
+            List<Ticket> tickets = await query.ToListAsync();
+
+
+            if (!string.IsNullOrWhiteSpace(term))
+            {
+                string[] searchTerms = term
+                    .ToLower()
+                    .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+                tickets = tickets.Where(ticket =>
+                    searchTerms.Any(searchTerm =>
+                        ticket.Title.ToLower().Contains(searchTerm) ||
+                        ticket.Description.ToLower().Contains(searchTerm)))
+                   .ToList();
+            }
+
+     
+
+            return tickets
                 .Select(ticket => new TicketResponseDTO
                 {
                     Id = ticket.Id,
@@ -144,8 +149,8 @@ namespace Ticket_API.Services
                     Status = ticket.Status,
                     CreatedByUserId = ticket.CreatedByUserId,
                     AssignedToUserId = ticket.AssignedToUserId
-                })
-                .ToListAsync();
+                }).ToList();
+                
         }
 
 
