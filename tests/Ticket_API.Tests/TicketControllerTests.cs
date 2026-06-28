@@ -97,7 +97,7 @@ public class TicketControllerTests
             Priority = TicketSeverity.Medium
         };
 
-        IActionResult result = await controller.InsertTicket(request);
+        IActionResult result = await controller.CreateTicket(request);
 
         OkObjectResult okResult = Assert.IsType<OkObjectResult>(result);
         TicketResponseDTO response = Assert.IsType<TicketResponseDTO>(okResult.Value);

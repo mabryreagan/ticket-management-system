@@ -3,12 +3,14 @@ using Ticket_API.DTO;
 using Ticket_API.Models;
 using Ticket_API.Services;
 using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
+using System.Reflection.Metadata.Ecma335;
 
 
 namespace Ticket_API.Controllers
 {
 
-
+    [Authorize]
     [ApiController]
     [Route("api/[controller]")]
     public class TicketsController : ControllerBase
@@ -64,11 +66,19 @@ namespace Ticket_API.Controllers
 
 
 
-        [Authorize]
+        
         [HttpPost]
-        public async Task<IActionResult> InsertTicket(TicketCreateDTO ticket)
+        public async Task<IActionResult> CreateTicket(TicketCreateDTO ticket)
         {
-           var response = await _ticketService.InsertTicket(ticket);
+
+            string? idClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            if(!int.TryParse(idClaim, out int currentUserId))
+            {
+                return Unauthorized();
+            }
+
+           var response = await _ticketService.InsertTicket(ticket, currentUserId);
 
             return Ok(response);
         }

@@ -37,6 +37,8 @@ namespace Ticket_API.Services
 
 
 
+
+
         public async Task<TicketResponseDTO?> GetTicketById(int id)
         {
             var ticketDTO = await _dbContext.Tickets
@@ -57,13 +59,18 @@ namespace Ticket_API.Services
 
         }
 
-        public async Task<TicketResponseDTO> InsertTicket(TicketCreateDTO request)
+
+
+
+
+        public async Task<TicketResponseDTO> InsertTicket(TicketCreateDTO request, int currentUserId)
         {
             Ticket newTicket = new Ticket
             {
                 Title = request.Title,
                 Description = request.Description,
                 Priority = request.Priority,
+                CreatedByUserId = currentUserId
 
             };
 
@@ -87,6 +94,11 @@ namespace Ticket_API.Services
 
         }
 
+
+
+
+
+
         public async Task<bool> DeleteTicket(int id)
         {
             Ticket? ticket = await _dbContext.Tickets
@@ -104,6 +116,11 @@ namespace Ticket_API.Services
             return true;
 
         }
+
+
+
+
+
 
         public async Task<List<TicketResponseDTO>> SearchTickets(string? term, TicketStatus? status, TicketSeverity? priority)
         {
@@ -136,8 +153,6 @@ namespace Ticket_API.Services
                    .ToList();
             }
 
-     
-
             return tickets
                 .Select(ticket => new TicketResponseDTO
                 {
@@ -152,6 +167,10 @@ namespace Ticket_API.Services
                 }).ToList();
                 
         }
+
+
+
+
 
 
         public async Task<TicketResponseDTO?> UpdateTicketStatus(int id, TicketUpdateStatusDTO dto)
@@ -186,6 +205,13 @@ namespace Ticket_API.Services
 
         }
 
+
+
+
+
+
+
+
         public async Task<TicketResponseDTO?> AssignTicket(int id, TicketAssignDTO dto)
         {
             Ticket? ticket = await _dbContext.Tickets
@@ -197,14 +223,18 @@ namespace Ticket_API.Services
                 return null;
             }
 
-            bool userExists = await _dbContext.Users
-                .AnyAsync(user => user.Id == dto.AssignedToUserId);
+            // Check if technition exists
+            bool technicianExists = await _dbContext.Users
+            .AnyAsync(user =>
+             user.Id == dto.AssignedToUserId &&
+             user.Role == UserRole.Technician);
 
-            if (!userExists)
+            if (!technicianExists)
             {
                 return null;
             }
 
+            //Assign to technition
             ticket.AssignedToUserId = dto.AssignedToUserId;
 
             await _dbContext.SaveChangesAsync();
@@ -224,6 +254,11 @@ namespace Ticket_API.Services
             return response;
         }
 
+
+
+
+
+
         public async Task<TicketResponseDTO?> UpdateTicketAdmin(int id, TicketAdminUpdateDTO dto)
         {
             Ticket? ticket = await _dbContext.Tickets
@@ -237,10 +272,12 @@ namespace Ticket_API.Services
 
             if (dto.AssignedToUserId != null)
             {
-                bool userExists = await _dbContext.Users
-                    .AnyAsync(user => user.Id == dto.AssignedToUserId);
+                bool technicianExists = await _dbContext.Users
+                    .AnyAsync(user =>
+                        user.Id == dto.AssignedToUserId.Value &&
+                        user.Role == UserRole.Technician);
 
-                if (!userExists)
+                if (!technicianExists)
                 {
                     return null;
                 }

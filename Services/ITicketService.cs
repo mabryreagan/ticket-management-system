@@ -7,7 +7,8 @@ namespace Ticket_API.Services
     {
         Task<List<TicketResponseDTO>> GetTickets();
         Task<TicketResponseDTO?> GetTicketById(int id);
-        Task<TicketResponseDTO> InsertTicket(TicketCreateDTO ticket);
+        
+        Task<TicketResponseDTO> InsertTicket(TicketCreateDTO ticket,int currentUserId);
      
         Task<bool> DeleteTicket(int id);
 
