@@ -1,0 +1,11 @@
+image: mcr.microsoft.com/dotnet/sdk:8.0
+
+stages:
+  - test
+
+build-and-test:
+  stage: test
+  script:
+    - dotnet restore tests/Ticket_API.Tests/Ticket_API.Tests.csproj
+    - dotnet build tests/Ticket_API.Tests/Ticket_API.Tests.csproj --configuration Release --no-restore
+    - dotnet test tests/Ticket_API.Tests/Ticket_API.Tests.csproj --configuration Release --no-build
