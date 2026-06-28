@@ -224,7 +224,7 @@ namespace Ticket_API.Tests
             Assert.Equal(UserRole.User, technician.Role);
 
 
-            Assert.NotNull(result);
+            Assert.Null(result); // changing fron not null to null to check ci pipline fails.
             Assert.Equal(UserRole.User, result.Role);
 
             Ticket? updatedTicket = await dbContext.Tickets
