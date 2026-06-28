@@ -172,7 +172,7 @@ namespace Ticket_API.Services
 
 
 
-
+        // Both techs and admis can update status
         public async Task<TicketResponseDTO?> UpdateTicketStatus(int id, TicketUpdateStatusDTO dto)
         {
             var ticket = await _dbContext.Tickets
@@ -211,7 +211,7 @@ namespace Ticket_API.Services
 
 
 
-
+        // only Admis can assign tickets
         public async Task<TicketResponseDTO?> AssignTicket(int id, TicketAssignDTO dto)
         {
             Ticket? ticket = await _dbContext.Tickets
@@ -219,6 +219,11 @@ namespace Ticket_API.Services
                 .FirstOrDefaultAsync();
 
             if (ticket == null)
+            {
+                return null;
+            }
+
+            if(ticket.Status == TicketStatus.Closed) //ensure ticket hasnt been closed
             {
                 return null;
             }
@@ -258,21 +263,30 @@ namespace Ticket_API.Services
 
 
 
-
+        // allows admins to update all but the ticket id, DateTime it was created, and User id that created the ticket.
         public async Task<TicketResponseDTO?> UpdateTicketAdmin(int id, TicketAdminUpdateDTO dto)
         {
             Ticket? ticket = await _dbContext.Tickets
                 .Where(t => t.Id == id)
                 .FirstOrDefaultAsync();
 
+            
             if (ticket == null)
             {
                 return null;
             }
 
-            if (dto.AssignedToUserId != null)
+           
+
+
+            if (dto.AssignedToUserId != null) // check if ticket is being reassigned to another tech.
             {
-                bool technicianExists = await _dbContext.Users
+                if (ticket.Status == TicketStatus.Closed) // ensure ticket has not been closed before trying to reasign.
+                {
+                    return null;
+                }
+
+                bool technicianExists = await _dbContext.Users  // check if assignment is to a tech/tech exists
                     .AnyAsync(user =>
                         user.Id == dto.AssignedToUserId.Value &&
                         user.Role == UserRole.Technician);
@@ -282,6 +296,8 @@ namespace Ticket_API.Services
                     return null;
                 }
             }
+
+           
 
             ticket.Title = dto.Title ?? ticket.Title;
             ticket.Description = dto.Description ?? ticket.Description;
@@ -305,5 +321,9 @@ namespace Ticket_API.Services
 
             return response;
         }
+
+
+     
+
     }
 }
