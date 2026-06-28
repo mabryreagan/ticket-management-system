@@ -14,7 +14,7 @@ namespace Ticket_API.Services
 
         Task<List<TicketResponseDTO>> SearchTickets(string? term, TicketStatus? status, TicketSeverity? priority);
 
-        Task<TicketResponseDTO?> UpdateTicketStatus(int id, TicketUpdateStatusDTO dto);
+        Task<TicketResponseDTO?> UpdateTicketStatus(int id, TicketUpdateStatusDTO dto, int currentUserId, bool isAdmin);
 
         Task<TicketResponseDTO?> AssignTicket(int id, TicketAssignDTO dto);
 

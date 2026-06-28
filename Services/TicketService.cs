@@ -173,7 +173,7 @@ namespace Ticket_API.Services
 
 
         // Both techs and admis can update status
-        public async Task<TicketResponseDTO?> UpdateTicketStatus(int id, TicketUpdateStatusDTO dto)
+        public async Task<TicketResponseDTO?> UpdateTicketStatus(int id, TicketUpdateStatusDTO dto, int currentUserId, bool isAdmin)
         {
             var ticket = await _dbContext.Tickets
                 .Where(t => t.Id == id).FirstOrDefaultAsync();
@@ -182,7 +182,12 @@ namespace Ticket_API.Services
             {
                 return null;
             }
-            
+
+            if (!isAdmin && ticket.AssignedToUserId != currentUserId)
+            {
+                return null;
+            }
+
             ticket.Status = dto.Status;
             
             await _dbContext.SaveChangesAsync();

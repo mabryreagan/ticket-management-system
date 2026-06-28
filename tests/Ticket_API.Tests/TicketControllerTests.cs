@@ -6,17 +6,32 @@ using Ticket_API.DTO;
 using Ticket_API.Models;
 using Ticket_API.Services;
 namespace Ticket_API.Tests;
+using Microsoft.AspNetCore.Http;
+using System.Security.Claims;
+
 
 public class TicketControllerTests
 {
+
+
+
+
+    private TicketDbContext CreateContext()
+    {
+        var options = new DbContextOptionsBuilder<TicketDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .Options;
+
+        return new TicketDbContext(options);
+    }
+
+
+
+
     [Fact]
     public async Task GetTicketById_ReturnsNotFound_WhenTicketDoesNotExist()
     {
-        var options = new DbContextOptionsBuilder<TicketDbContext>()
-            .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
-            .Options;
-
-        var dbContext = new TicketDbContext(options);
+        var dbContext = CreateContext();
 
         var ticketService = new TicketService(dbContext);
 
@@ -31,15 +46,13 @@ public class TicketControllerTests
 
 
 
+      
+
 
     [Fact]
     public async Task GetTicketById_ReturnsOk_WithTicketResponseDTO_WhenTicketExists()
     {
-        var options = new DbContextOptionsBuilder<TicketDbContext>()
-            .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
-            .Options;
-
-        var dbContext = new TicketDbContext(options);
+        var dbContext = CreateContext();
 
         Ticket ticket = new Ticket
         {
@@ -73,21 +86,55 @@ public class TicketControllerTests
 
 
 
+   
+
 
 
 
     [Fact]
     public async Task InsertTicket_ReturnsOk_WithTicketResponseDTO()
     {
-        var options = new DbContextOptionsBuilder<TicketDbContext>()
-            .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
-            .Options;
-
-        var dbContext = new TicketDbContext(options);
+        var dbContext = CreateContext();
 
         var ticketService = new TicketService(dbContext);
 
+
+        User testUser = new User
+        {
+            Name = "Test User",
+            Email = "test@example.com",
+            PasswordHash = "fake-hash",
+            Role = UserRole.User
+        };
+
+        dbContext.Users.Add(testUser);
+        await dbContext.SaveChangesAsync();
+
+
         var controller = new TicketsController(ticketService);
+
+        ClaimsIdentity identity = new ClaimsIdentity(
+        new[]
+    {
+        new Claim(
+            ClaimTypes.NameIdentifier,
+            testUser.Id.ToString()),
+
+        new Claim(
+            ClaimTypes.Role,
+            UserRole.User.ToString())
+    },
+    "TestAuthentication");
+
+        ClaimsPrincipal testPrincipal = new ClaimsPrincipal(identity);
+
+        controller.ControllerContext = new ControllerContext
+        {
+            HttpContext = new DefaultHttpContext
+            {
+                User = testPrincipal
+            }
+        };
 
 
         TicketCreateDTO request = new TicketCreateDTO
@@ -102,6 +149,7 @@ public class TicketControllerTests
         OkObjectResult okResult = Assert.IsType<OkObjectResult>(result);
         TicketResponseDTO response = Assert.IsType<TicketResponseDTO>(okResult.Value);
 
+        Assert.Equal(testUser.Id, response.CreatedByUserId);
         Assert.True(response.Id > 0);
         Assert.Equal("New Ticket", response.Title);
         Assert.Equal("Created from test", response.Description);
@@ -119,14 +167,12 @@ public class TicketControllerTests
 
 
 
+
+
     [Fact]
     public async Task UpdateTicket_ReturnsOk_WithUpdatedTicketResponseDTO()
     {
-        var options = new DbContextOptionsBuilder<TicketDbContext>()
-            .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
-            .Options;
-
-        var dbContext = new TicketDbContext(options);
+        var dbContext = CreateContext();    
 
         Ticket ticket = new Ticket
         {
@@ -169,15 +215,13 @@ public class TicketControllerTests
 
 
 
+
+
+
     [Fact]
     public async Task DeleteTicket_ReturnsOk_AndRemovesTicket()
     {
-        var options = new DbContextOptionsBuilder<TicketDbContext>()
-            .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
-            .Options;
-
-        var dbContext = new TicketDbContext(options);
-
+        var dbContext = CreateContext();
         Ticket ticket = new Ticket
         {
             Title = "Delete Me",
@@ -204,14 +248,20 @@ public class TicketControllerTests
     }
 
 
+
+
+
+
+
+
+
+
+
+
     [Fact]
     public async Task SearchTickets_ReturnsOk_WithMatchingTickets()
     {
-        var options = new DbContextOptionsBuilder<TicketDbContext>()
-            .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
-            .Options;
-
-        var dbContext = new TicketDbContext(options);
+        var dbContext = CreateContext();
 
         Ticket printerTicket = new Ticket
         {
@@ -246,6 +296,119 @@ public class TicketControllerTests
         Assert.Equal(printerTicket.Id, response[0].Id);
         Assert.Equal("Printer not working", response[0].Title);
     }
+
+
+
+
+
+
+
+
+
+
+    [Fact]
+    public async Task UpdateStatus_Succeeds_WhenTechnicianIsAssigned()
+    {
+        using var dbContext = CreateContext();
+
+        User technician = new User { Role = UserRole.Technician };
+        dbContext.Users.Add(technician);
+        await dbContext.SaveChangesAsync();
+
+        Ticket ticket = new Ticket
+        {
+            Title = "Printer",
+            Description = "Printer is broken",
+            AssignedToUserId = technician.Id
+        };
+
+        dbContext.Tickets.Add(ticket);
+        await dbContext.SaveChangesAsync();
+
+        TicketService service = new TicketService(dbContext);
+        TicketUpdateStatusDTO request =
+            new TicketUpdateStatusDTO { Status = TicketStatus.InProgress };
+
+        TicketResponseDTO? result = await service.UpdateTicketStatus(
+            ticket.Id, request, technician.Id, false);
+
+        Assert.NotNull(result);
+        Assert.Equal(TicketStatus.InProgress, result.Status);
+    }
+
+
+
+
+
+
+
+
+
+
+    [Fact]
+    public async Task UpdateStatus_ReturnsNull_WhenTechnicianIsNotAssigned()
+    {
+        using var dbContext = CreateContext();
+
+        User assignedTechnician = new User { Role = UserRole.Technician };
+        User otherTechnician = new User { Role = UserRole.Technician };
+
+        dbContext.Users.AddRange(assignedTechnician, otherTechnician);
+        await dbContext.SaveChangesAsync();
+
+        Ticket ticket = new Ticket
+        {
+            Title = "Printer",
+            Description = "Printer is broken",
+            AssignedToUserId = assignedTechnician.Id
+        };
+
+        dbContext.Tickets.Add(ticket);
+        await dbContext.SaveChangesAsync();
+
+        TicketService service = new TicketService(dbContext);
+        TicketUpdateStatusDTO request =
+            new TicketUpdateStatusDTO { Status = TicketStatus.Resolved };
+
+        TicketResponseDTO? result = await service.UpdateTicketStatus(
+            ticket.Id, request, otherTechnician.Id, false);
+
+        Assert.Null(result);
+        Assert.Equal(TicketStatus.Open, ticket.Status);
+    }
+
+
+
+
+
+
+
+
+    [Fact]
+    public async Task UpdateStatus_Succeeds_WhenUserIsAdmin()
+    {
+        using var dbContext = CreateContext();
+
+        Ticket ticket = new Ticket
+        {
+            Title = "Printer",
+            Description = "Printer is broken"
+        };
+
+        dbContext.Tickets.Add(ticket);
+        await dbContext.SaveChangesAsync();
+
+        TicketService service = new TicketService(dbContext);
+        TicketUpdateStatusDTO request =
+            new TicketUpdateStatusDTO { Status = TicketStatus.Resolved };
+
+        TicketResponseDTO? result = await service.UpdateTicketStatus(
+            ticket.Id, request, 999, true);
+
+        Assert.NotNull(result);
+        Assert.Equal(TicketStatus.Resolved, result.Status);
+    }
+
 
 
 }

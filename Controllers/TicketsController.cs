@@ -91,8 +91,18 @@ namespace Ticket_API.Controllers
         [HttpPatch("{id}/status")] //For techs to upddate
         public async Task<IActionResult> UpdateTicketStatus(int id, TicketUpdateStatusDTO statusDTO)
         {
+            string? idClaim =
+                 User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
-           var response = await _ticketService.UpdateTicketStatus(id, statusDTO);
+            if (!int.TryParse(idClaim, out int currentUserId))
+            {
+                return Unauthorized();
+            }
+
+            bool isAdmin = User.IsInRole("Admin");
+
+
+            var response = await _ticketService.UpdateTicketStatus(id, statusDTO ,currentUserId, isAdmin);
 
             if(response == null)
             {
