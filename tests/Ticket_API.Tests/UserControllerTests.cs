@@ -175,7 +175,75 @@ namespace Ticket_API.Tests
 
             User? deletedUser = await dbContext.Users.FirstOrDefaultAsync(u => u.Id == user.Id);
             Assert.Null(deletedUser);
+     
         }
+
+
+
+
+
+
+
+
+
+        [Fact]
+        public async Task UpdateUserRole_UnassignsActiveTickets_WhenTechnicianIsDemoted()
+        {
+            var options = new DbContextOptionsBuilder<TicketDbContext>()
+                .UseInMemoryDatabase(Guid.NewGuid().ToString())
+                .Options;
+
+            using var dbContext = new TicketDbContext(options);
+
+            User technician = new User { Role = UserRole.Technician };
+            
+            dbContext.Users.Add(technician);
+            await dbContext.SaveChangesAsync();
+
+            Ticket ticket = new Ticket
+            {
+                Title = "Printer",
+                Description = "Printer is broken",
+                Status = TicketStatus.Open,
+                AssignedToUserId = technician.Id
+            };
+
+            dbContext.Tickets.Add(ticket);
+            await dbContext.SaveChangesAsync();
+
+            UserService service = new UserService(dbContext);
+            UserUpdateRoleDTO request = new UserUpdateRoleDTO
+            {
+                Role = UserRole.User
+            };
+
+            UserResponseDTO? result =
+                await service.UpdateUserRole(technician.Id, request);
+
+            
+            Assert.Equal(UserRole.User, technician.Role);
+
+
+            Assert.NotNull(result);
+            Assert.Equal(UserRole.User, result.Role);
+
+            Ticket? updatedTicket = await dbContext.Tickets
+                .FirstOrDefaultAsync(t => t.Id == ticket.Id);
+
+            Assert.NotNull(updatedTicket);
+            Assert.Null(updatedTicket.AssignedToUserId);
+
+
+        }
+
+
+
+
+
+
+
+
+
     }
 }
 

@@ -64,23 +64,29 @@ namespace Ticket_API.Services
                 return null;
             }
 
-            // tech can not be reaassigned role if they have active tickets.
+            // if technition role changes, set tickets AssignedtUserId to null
             if (user.Role == UserRole.Technician &&
-                request.Role != UserRole.Technician)
+                request.Role != UserRole.Technician )
             {
-                bool hasAssignedTickets = await _dbContext.Tickets
-                    .AnyAsync(ticket => ticket.AssignedToUserId == user.Id
-                    && ticket.Status != TicketStatus.Closed);
+                List<Ticket> activeTickets = await _dbContext.Tickets
+                    .Where(ticket =>
+                        ticket.AssignedToUserId == user.Id &&
+                        ticket.Status != TicketStatus.Closed)
+                    .ToListAsync();
 
-                if (hasAssignedTickets)
+                foreach (Ticket ticket in activeTickets)
                 {
-                    return null;
+                    ticket.AssignedToUserId = null;
                 }
+
+             
             }
 
             user.Role = request.Role;
 
+            
             await _dbContext.SaveChangesAsync();
+
 
             return new UserResponseDTO
             {

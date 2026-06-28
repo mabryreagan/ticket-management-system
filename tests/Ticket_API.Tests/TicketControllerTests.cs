@@ -411,4 +411,126 @@ public class TicketControllerTests
 
 
 
+
+
+
+
+
+
+    [Fact]
+    public async Task AssignTicket_ReturnsNull_WhenTicketIsClosed()
+    {
+        using var dbContext = CreateContext();
+
+        User technician = new User { Role = UserRole.Technician };
+        dbContext.Users.Add(technician);
+        await dbContext.SaveChangesAsync();
+
+        Ticket ticket = new Ticket
+        {
+            Title = "Closed Ticket",
+            Description = "Already closed",
+            Status = TicketStatus.Closed
+        };
+
+        dbContext.Tickets.Add(ticket);
+        await dbContext.SaveChangesAsync();
+
+        TicketService service = new TicketService(dbContext);
+        TicketAssignDTO request = new TicketAssignDTO
+        {
+            AssignedToUserId = technician.Id
+        };
+
+        TicketResponseDTO? result =
+            await service.AssignTicket(ticket.Id, request);
+
+        Assert.Null(result);
+        Assert.Null(ticket.AssignedToUserId);
+    }
+
+
+
+
+
+
+
+
+
+
+    [Fact]
+    public async Task AssignTicket_ReturnsNull_WhenUserIsNotTechnician()
+    {
+        using var dbContext = CreateContext();
+
+        User regularUser = new User { Role = UserRole.User };
+        dbContext.Users.Add(regularUser);
+
+        Ticket ticket = new Ticket
+        {
+            Title = "Printer",
+            Description = "Printer is broken"
+        };
+
+        dbContext.Tickets.Add(ticket);
+        await dbContext.SaveChangesAsync();
+
+        TicketService service = new TicketService(dbContext);
+        TicketAssignDTO request = new TicketAssignDTO
+        {
+            AssignedToUserId = regularUser.Id
+        };
+
+        TicketResponseDTO? result =
+            await service.AssignTicket(ticket.Id, request);
+
+        Assert.Null(result);
+        Assert.Null(ticket.AssignedToUserId);
+    }
+
+
+
+
+
+
+
+
+
+
+
+    [Fact]
+    public async Task AdminUpdate_ReturnsNull_WhenAssignedUserIsNotTechnician()
+    {
+        using var dbContext = CreateContext();
+
+        User regularUser = new User { Role = UserRole.User };
+        dbContext.Users.Add(regularUser);
+
+        Ticket ticket = new Ticket
+        {
+            Title = "Laptop",
+            Description = "Laptop is broken"
+        };
+
+        dbContext.Tickets.Add(ticket);
+        await dbContext.SaveChangesAsync();
+
+        TicketService service = new TicketService(dbContext);
+        TicketAdminUpdateDTO request = new TicketAdminUpdateDTO
+        {
+            AssignedToUserId = regularUser.Id
+        };
+
+        TicketResponseDTO? result =
+            await service.UpdateTicketAdmin(ticket.Id, request);
+
+        Assert.Null(result);
+        Assert.Null(ticket.AssignedToUserId);
+    }
+
+
+
+
+
+
 }
