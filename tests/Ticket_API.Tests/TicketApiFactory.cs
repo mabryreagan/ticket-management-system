@@ -13,10 +13,10 @@ using Ticket_API.Data;
 
 namespace Ticket_API.Tests;
 
-public class TestApiFactory : WebApplicationFactory<Program>
+public class TicketApiFactory : WebApplicationFactory<Program>
 {
-    protected override void ConfigureWebHost(
-        IWebHostBuilder builder)
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+
     {
         builder.ConfigureAppConfiguration((context, config) =>
         {

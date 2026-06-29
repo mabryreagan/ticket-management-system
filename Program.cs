@@ -1,7 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Ticket_API.Data;
 using Ticket_API.Services;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 
@@ -86,7 +85,5 @@ app.MapControllers();
 
 app.Run();
 
-public partial class Program
-{
+public partial class Program { };
 
-}
