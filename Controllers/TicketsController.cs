@@ -73,11 +73,10 @@ namespace Ticket_API.Controllers
 
             string? idClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
-            if(!int.TryParse(idClaim, out int currentUserId))
+            if (!int.TryParse(idClaim, out int currentUserId))
             {
                 return Unauthorized();
             }
-
            var response = await _ticketService.InsertTicket(ticket, currentUserId);
 
             return Ok(response);

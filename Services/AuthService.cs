@@ -28,8 +28,8 @@ namespace Ticket_API.Services
 
         public async Task<UserRegisterResponseDTO?> RegisterUser(UserRegisterRequestDTO request) // Takes a RegisterUser DTO
         {
-            
-            bool emailExist = await _dbContext.Users.Where(u => u.Email == request.Email).AnyAsync();
+
+            bool emailExist = await _dbContext.Users.AnyAsync(u => u.Email == request.Email);
             if (emailExist) { return null ; }
 
             User user = new User
