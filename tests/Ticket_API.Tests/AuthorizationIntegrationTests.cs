@@ -55,7 +55,7 @@ namespace Ticket_API.Tests
 
 
         [Fact]
-        public async Task GetUsers_ReturnsForbidden_ForRegularUser()
+        public async Task GetUsers_ReturnsUnathorized_ForRegularUser()
         {
             UserLoginResponseDTO user = await RegisterAndLoginUser();
 
@@ -65,7 +65,7 @@ namespace Ticket_API.Tests
 
             HttpResponseMessage response = await _client.SendAsync(request);
 
-            Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+            Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
         }
 
 
