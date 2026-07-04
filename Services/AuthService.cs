@@ -41,6 +41,7 @@ namespace Ticket_API.Services
 
             PasswordHasher<User> passwordHasher = new PasswordHasher<User>();
             user.PasswordHash = passwordHasher.HashPassword(user, request.Password);
+           
 
             _dbContext.Users.Add(user);
             await _dbContext.SaveChangesAsync();
@@ -100,10 +101,10 @@ namespace Ticket_API.Services
         new Claim(ClaimTypes.Role, user.Role.ToString())
     };
 
-            string? jwtKey = _configuration["Jwt:Key"];
+            string? jwtKey = _configuration["Jwt:Key"] ?? throw new InvalidOperationException("Jwt:Key is not configured");
 
             SymmetricSecurityKey key = new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes(jwtKey!));
+                Encoding.UTF8.GetBytes(jwtKey));
 
             SigningCredentials credentials = new SigningCredentials(
                 key,
@@ -113,7 +114,7 @@ namespace Ticket_API.Services
                 issuer: _configuration["Jwt:Issuer"],
                 audience: _configuration["Jwt:Audience"],
                 claims: claims,
-                expires: DateTime.Now.AddHours(1),
+                expires: DateTime.UtcNow.AddHours(1),
                 signingCredentials: credentials);
 
             string tokenString = new JwtSecurityTokenHandler().WriteToken(token);
