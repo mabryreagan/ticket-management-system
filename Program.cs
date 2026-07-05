@@ -30,12 +30,6 @@ builder.Services.AddDbContext<TicketDbContext>(opt =>
 
 // Register JWT
 
-string? jwtKey = builder.Configuration["Jwt:Key"];
-if (string.IsNullOrWhiteSpace(jwtKey))
-{
-    throw new InvalidOperationException("JWT key is missing");
-}
-
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(JwtBearerDefaults.AuthenticationScheme, options =>

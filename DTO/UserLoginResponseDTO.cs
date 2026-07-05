@@ -15,7 +15,7 @@ namespace Ticket_API.DTO
         
         public UserRole Role { get; set; }
 
-
+        [Required]
         public string Token { get; set; } = string.Empty;
        
     }

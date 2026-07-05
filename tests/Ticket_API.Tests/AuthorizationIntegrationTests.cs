@@ -55,7 +55,7 @@ namespace Ticket_API.Tests
 
 
         [Fact]
-        public async Task GetUsers_ReturnsUnathorized_ForRegularUser()
+        public async Task GetUsers_ReturnsForbidden_ForRegularUser()
         {
             UserLoginResponseDTO user = await RegisterAndLoginUser();
 
@@ -65,7 +65,7 @@ namespace Ticket_API.Tests
 
             HttpResponseMessage response = await _client.SendAsync(request);
 
-            Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+            Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
         }
 
 
@@ -115,8 +115,8 @@ namespace Ticket_API.Tests
 
 
 
-            HttpResponseMessage registerResponse =
-                await _client.PostAsJsonAsync("/api/auth/register", registration);
+            HttpResponseMessage registerResponse = await _client.PostAsJsonAsync("/api/auth/register", registration);
+
 
 
             Assert.Equal(HttpStatusCode.OK, registerResponse.StatusCode);
@@ -129,15 +129,15 @@ namespace Ticket_API.Tests
             };
 
 
-            HttpResponseMessage loginResponse =
-                await _client.PostAsJsonAsync("/api/auth/login", login);
+            HttpResponseMessage loginResponse = await _client.PostAsJsonAsync("/api/auth/login", login);
+
 
 
             Assert.Equal(HttpStatusCode.OK, loginResponse.StatusCode);
 
 
-            UserLoginResponseDTO? result =
-                await loginResponse.Content.ReadFromJsonAsync<UserLoginResponseDTO>();
+            UserLoginResponseDTO? result = await loginResponse.Content.ReadFromJsonAsync<UserLoginResponseDTO>();
+
 
             Assert.NotNull(result);
             return result;
