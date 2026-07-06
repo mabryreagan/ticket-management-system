@@ -87,6 +87,20 @@ builder.Services.AddSwaggerGen(options =>
 
 
 
+//Configure CORS
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("FrontendPolicy", policy =>
+    {
+        policy
+            .WithOrigins("http://localhost:4200")
+            .AllowAnyHeader()
+            .AllowAnyMethod();
+    });
+});
+
+
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -116,7 +130,11 @@ else // Use ASP.NET CORE's global exception handling middleware for unexpected e
 
 }
 
+
+
 app.UseHttpsRedirection();
+
+app.UseCors("FrontendPolicy");
 
 app.UseAuthentication();
 app.UseAuthorization();

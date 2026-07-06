@@ -1,5 +1,6 @@
 ﻿
 using Microsoft.EntityFrameworkCore;
+using System.Runtime.CompilerServices;
 using Ticket_API.Data;
 using Ticket_API.DTO;
 using Ticket_API.Models;
@@ -17,31 +18,74 @@ namespace Ticket_API.Services
 
         }
 
-        public async Task<List<TicketResponseDTO>> GetTickets()
+        public async Task<List<TicketResponseDTO>> GetTickets(int currentUserId, UserRole currentUserRole)
         {
-            var result = await _dbContext.Tickets
-                .Select(t => new TicketResponseDTO
-                {
-                    Id = t.Id,
-                    Title = t.Title,
-                    Description = t.Description,
-                    CreatedDate = t.CreatedDate,
-                    Priority = t.Priority,
-                    Status = t.Status,
-                    CreatedByUserId = t.CreatedByUserId,
-                    AssignedToUserId = t.AssignedToUserId
-                }).ToListAsync();
 
-            return result;
+
+            IQueryable<Ticket> query = _dbContext.Tickets.AsQueryable();
+
+
+            if (currentUserRole == UserRole.User)
+            {
+                query = query.Where(ticket =>
+                    ticket.CreatedByUserId == currentUserId);
+            }
+            else if (currentUserRole == UserRole.Technician)
+            {
+                query = query.Where(ticket =>
+                    ticket.AssignedToUserId == currentUserId);
+            }
+            else if (currentUserRole != UserRole.Admin) // return empty list if user role is not user,tech, or admin
+            {
+                return new List<TicketResponseDTO>();
+            }
+
+            return await query
+                .OrderByDescending(ticket => ticket.CreatedDate)
+                .Select(ticket => new TicketResponseDTO
+                {
+                    Id = ticket.Id,
+                    Title = ticket.Title,
+                    Description = ticket.Description,
+                    CreatedDate = ticket.CreatedDate,
+                    Priority = ticket.Priority,
+                    Status = ticket.Status,
+                    CreatedByUserId = ticket.CreatedByUserId,
+                    AssignedToUserId = ticket.AssignedToUserId
+                })
+                .ToListAsync();
+
+
         }
 
 
 
 
 
-        public async Task<TicketResponseDTO?> GetTicketById(int id)
+        public async Task<TicketResponseDTO?> GetTicketById(int id, int currentUserId,UserRole currentUserRole)
         {
-            var ticketDTO = await _dbContext.Tickets
+
+            IQueryable<Ticket> query = _dbContext.Tickets.AsQueryable();
+
+
+            if (currentUserRole == UserRole.User)
+            {
+                query = query.Where(ticket =>
+                    ticket.CreatedByUserId == currentUserId);
+            }
+            else if (currentUserRole == UserRole.Technician)
+            {
+                query = query.Where(ticket =>
+                    ticket.AssignedToUserId == currentUserId);
+            }
+            else if (currentUserRole != UserRole.Admin) // return empty list if user role is not user,tech, or admin
+            {
+                return null;
+            }
+
+
+
+            var ticketDTO = await query
                .Where(t => t.Id == id)
                .Select(t => new TicketResponseDTO
                {
@@ -122,10 +166,26 @@ namespace Ticket_API.Services
 
 
 
-        public async Task<List<TicketResponseDTO>> SearchTickets(string? term, TicketStatus? status, TicketSeverity? priority)
+        public async Task<List<TicketResponseDTO>> SearchTickets(string? term, TicketStatus? status, TicketSeverity? priority, int currentUserId, UserRole currentUserRole)
         {
             var query = _dbContext.Tickets.AsQueryable();
 
+
+            if (currentUserRole == UserRole.User)
+            {
+                query = query.Where(ticket =>
+                    ticket.CreatedByUserId == currentUserId);
+            }
+            else if (currentUserRole == UserRole.Technician)
+            {
+                query = query.Where(ticket =>
+                    ticket.AssignedToUserId == currentUserId);
+            }
+            else if (currentUserRole != UserRole.Admin)
+            {
+                return new List<TicketResponseDTO>();
+            }
+            
 
             if (status != null)
             {
@@ -328,7 +388,9 @@ namespace Ticket_API.Services
         }
 
 
-     
+    
+
+
 
     }
 }

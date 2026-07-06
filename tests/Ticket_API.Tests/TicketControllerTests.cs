@@ -28,14 +28,29 @@ public class TicketControllerTests
 
 
 
+
     [Fact]
     public async Task GetTicketById_ReturnsNotFound_WhenTicketDoesNotExist()
     {
         var dbContext = CreateContext();
-
         var ticketService = new TicketService(dbContext);
-
         var controller = new TicketsController(ticketService);
+
+        ClaimsIdentity identity = new ClaimsIdentity(
+            new[]
+            {
+            new Claim(ClaimTypes.NameIdentifier, "1"),
+            new Claim(ClaimTypes.Role, UserRole.Admin.ToString())
+            },
+            "TestAuthentication");
+
+        controller.ControllerContext = new ControllerContext
+        {
+            HttpContext = new DefaultHttpContext
+            {
+                User = new ClaimsPrincipal(identity)
+            }
+        };
 
         IActionResult result = await controller.GetTicketById(999);
 
@@ -44,9 +59,6 @@ public class TicketControllerTests
 
 
 
-
-
-      
 
 
     [Fact]
@@ -66,14 +78,32 @@ public class TicketControllerTests
         await dbContext.SaveChangesAsync();
 
         var ticketService = new TicketService(dbContext);
-
         var controller = new TicketsController(ticketService);
 
+        ClaimsIdentity identity = new ClaimsIdentity(
+            new[]
+            {
+            new Claim(ClaimTypes.NameIdentifier, "1"),
+            new Claim(ClaimTypes.Role, UserRole.Admin.ToString())
+            },
+            "TestAuthentication");
 
-        IActionResult result = await controller.GetTicketById(ticket.Id);
+        controller.ControllerContext = new ControllerContext
+        {
+            HttpContext = new DefaultHttpContext
+            {
+                User = new ClaimsPrincipal(identity)
+            }
+        };
 
-        OkObjectResult okResult = Assert.IsType<OkObjectResult>(result);
-        TicketResponseDTO response = Assert.IsType<TicketResponseDTO>(okResult.Value);
+        IActionResult result =
+            await controller.GetTicketById(ticket.Id);
+
+        OkObjectResult okResult =
+            Assert.IsType<OkObjectResult>(result);
+
+        TicketResponseDTO response =
+            Assert.IsType<TicketResponseDTO>(okResult.Value);
 
         Assert.Equal(ticket.Id, response.Id);
         Assert.Equal("Test Ticket", response.Title);
@@ -86,7 +116,6 @@ public class TicketControllerTests
 
 
 
-   
 
 
 
@@ -124,7 +153,7 @@ public class TicketControllerTests
             ClaimTypes.Role,
             UserRole.User.ToString())
     },
-    "TestAuthentication");
+         "TestAuthentication");
 
         ClaimsPrincipal testPrincipal = new ClaimsPrincipal(identity);
 
@@ -248,16 +277,7 @@ public class TicketControllerTests
     }
 
 
-
-
-
-
-
-
-
-
-
-
+    
     [Fact]
     public async Task SearchTickets_ReturnsOk_WithMatchingTickets()
     {
@@ -284,19 +304,37 @@ public class TicketControllerTests
         await dbContext.SaveChangesAsync();
 
         var ticketService = new TicketService(dbContext);
-
         var controller = new TicketsController(ticketService);
 
-        IActionResult result = await controller.SearchTickets("printer",null , null);
+        ClaimsIdentity identity = new ClaimsIdentity(
+            new[]
+            {
+            new Claim(ClaimTypes.NameIdentifier, "1"),
+            new Claim(ClaimTypes.Role, UserRole.Admin.ToString())
+            },
+            "TestAuthentication");
 
-        OkObjectResult okResult = Assert.IsType<OkObjectResult>(result);
-        List<TicketResponseDTO> response = Assert.IsType<List<TicketResponseDTO>>(okResult.Value);
+        controller.ControllerContext = new ControllerContext
+        {
+            HttpContext = new DefaultHttpContext
+            {
+                User = new ClaimsPrincipal(identity)
+            }
+        };
+
+        IActionResult result =
+            await controller.SearchTickets("printer", null, null);
+
+        OkObjectResult okResult =
+            Assert.IsType<OkObjectResult>(result);
+
+        List<TicketResponseDTO> response =
+            Assert.IsType<List<TicketResponseDTO>>(okResult.Value);
 
         Assert.Single(response);
         Assert.Equal(printerTicket.Id, response[0].Id);
         Assert.Equal("Printer not working", response[0].Title);
     }
-
 
 
 

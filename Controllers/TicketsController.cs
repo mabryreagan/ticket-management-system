@@ -5,6 +5,7 @@ using Ticket_API.Services;
 using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
 using System.Reflection.Metadata.Ecma335;
+using Microsoft.AspNetCore.Identity;
 
 
 namespace Ticket_API.Controllers
@@ -31,8 +32,22 @@ namespace Ticket_API.Controllers
         [HttpGet]
         public async Task<IActionResult> GetTickets()
         {
+            string? idClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            string? roleClaim = User.FindFirst(ClaimTypes.Role)?.Value;
 
-            var result = await _ticketService.GetTickets();
+            if (!int.TryParse(idClaim, out int currentUserId))
+            {
+                return Unauthorized();
+            }
+
+            if (!Enum.TryParse(roleClaim, out UserRole currentUserRole))
+            {
+                return Unauthorized();
+            }
+
+
+
+            var result = await _ticketService.GetTickets(currentUserId,currentUserRole);
             return Ok(result);
             
         }
@@ -42,7 +57,16 @@ namespace Ticket_API.Controllers
         [HttpGet("search")]
         public async Task<IActionResult> SearchTickets(string? term, TicketStatus? status, TicketSeverity? priority)
         {
-            var result = await _ticketService.SearchTickets(term, status, priority);
+            string? idClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            string? roleClaim = User.FindFirst(ClaimTypes.Role)?.Value;
+
+            if(!int.TryParse(idClaim, out int currentUserId)) { return Unauthorized(); }
+            if(!Enum.TryParse(roleClaim, out UserRole currentUserRole)) { return Unauthorized(); }
+
+
+
+
+            var result = await _ticketService.SearchTickets(term, status, priority, currentUserId, currentUserRole);
 
             return Ok(result);
         }
@@ -53,7 +77,21 @@ namespace Ticket_API.Controllers
         public async Task<IActionResult> GetTicketById(int id)
         {
 
-            var ticketResponseDTO = await _ticketService.GetTicketById(id);
+            string? idClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            string? roleClaim = User.FindFirst(ClaimTypes.Role)?.Value;
+
+            if (!int.TryParse(idClaim, out int currentUserId))
+            {
+                return Unauthorized();
+            }
+
+            if(!Enum.TryParse(roleClaim, out UserRole currentUserRole))
+            {
+                return Unauthorized();
+            }
+
+
+            var ticketResponseDTO = await _ticketService.GetTicketById(id, currentUserId, currentUserRole);
 
             if(ticketResponseDTO == null)
             {
