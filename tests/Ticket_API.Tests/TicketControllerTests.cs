@@ -568,6 +568,212 @@ public class TicketControllerTests
 
 
 
+    [Fact]
+    public async Task GetTickets_UserSeesOnlyTicketsTheyCreated()
+    {
+        var dbContext = CreateContext();
+
+        Ticket ownTicket = new Ticket
+        {
+            Title = "My ticket",
+            Description = "Created by current user",
+            CreatedByUserId = 1
+        };
+
+        Ticket otherTicket = new Ticket
+        {
+            Title = "Other ticket",
+            Description = "Created by another user",
+            CreatedByUserId = 2
+        };
+
+        dbContext.Tickets.AddRange(ownTicket, otherTicket);
+        await dbContext.SaveChangesAsync();
+
+        TicketsController controller =
+            CreateController(dbContext, 1, UserRole.User);
+
+        IActionResult result = await controller.GetTickets();
+
+        OkObjectResult okResult = Assert.IsType<OkObjectResult>(result);
+        List<TicketResponseDTO> response =
+            Assert.IsType<List<TicketResponseDTO>>(okResult.Value);
+
+        Assert.Single(response);
+        Assert.Equal(ownTicket.Id, response[0].Id);
+    }
+
+
+
+    [Fact]
+    public async Task GetTickets_TechnicianSeesOnlyAssignedTickets()
+    {
+        var dbContext = CreateContext();
+
+        Ticket assignedTicket = new Ticket
+        {
+            Title = "Assigned ticket",
+            Description = "Assigned to current technician",
+            AssignedToUserId = 1
+        };
+
+        Ticket otherTicket = new Ticket
+        {
+            Title = "Other ticket",
+            Description = "Assigned to another technician",
+            AssignedToUserId = 2
+        };
+
+        dbContext.Tickets.AddRange(assignedTicket, otherTicket);
+        await dbContext.SaveChangesAsync();
+
+        TicketsController controller =
+            CreateController(dbContext, 1, UserRole.Technician);
+
+        IActionResult result = await controller.GetTickets();
+
+        OkObjectResult okResult = Assert.IsType<OkObjectResult>(result);
+        List<TicketResponseDTO> response =
+            Assert.IsType<List<TicketResponseDTO>>(okResult.Value);
+
+        Assert.Single(response);
+        Assert.Equal(assignedTicket.Id, response[0].Id);
+    }
+
+
+    [Fact]
+    public async Task GetTickets_AdminSeesAllTickets()
+    {
+        var dbContext = CreateContext();
+
+        dbContext.Tickets.AddRange(
+            new Ticket { Title = "First", Description = "First ticket" },
+            new Ticket { Title = "Second", Description = "Second ticket" });
+
+        await dbContext.SaveChangesAsync();
+
+        TicketsController controller =
+            CreateController(dbContext, 1, UserRole.Admin);
+
+        IActionResult result = await controller.GetTickets();
+
+        OkObjectResult okResult = Assert.IsType<OkObjectResult>(result);
+        List<TicketResponseDTO> response =
+            Assert.IsType<List<TicketResponseDTO>>(okResult.Value);
+
+        Assert.Equal(2, response.Count);
+    }
+
+
+    [Theory]
+    [InlineData(UserRole.User)]
+    [InlineData(UserRole.Technician)]
+    public async Task GetTicketById_ReturnsNotFound_WhenTicketIsNotAccessible(
+    UserRole role)
+    {
+        var dbContext = CreateContext();
+
+        Ticket inaccessibleTicket = new Ticket
+        {
+            Title = "Restricted",
+            Description = "Belongs to another user",
+            CreatedByUserId = 2,
+            AssignedToUserId = 2
+        };
+
+        dbContext.Tickets.Add(inaccessibleTicket);
+        await dbContext.SaveChangesAsync();
+
+        TicketsController controller =
+            CreateController(dbContext, 1, role);
+
+        IActionResult result =
+            await controller.GetTicketById(inaccessibleTicket.Id);
+
+        Assert.IsType<NotFoundResult>(result);
+    }
+
+    [Theory]
+    [InlineData(UserRole.User)]
+    [InlineData(UserRole.Technician)]
+    [InlineData(UserRole.Admin)]
+    public async Task SearchTickets_ReturnsOnlyTicketsVisibleToRole(UserRole role)
+    {
+        var dbContext = CreateContext();
+
+        Ticket createdTicket = new Ticket
+        {
+            Title = "Printer created",
+            Description = "Printer problem",
+            CreatedByUserId = 1,
+            AssignedToUserId = 2
+        };
+
+        Ticket assignedTicket = new Ticket
+        {
+            Title = "Printer assigned",
+            Description = "Printer problem",
+            CreatedByUserId = 2,
+            AssignedToUserId = 1
+        };
+
+        dbContext.Tickets.AddRange(createdTicket, assignedTicket);
+        await dbContext.SaveChangesAsync();
+
+        TicketsController controller = CreateController(dbContext, 1, role);
+
+        IActionResult result =
+            await controller.SearchTickets("printer", null, null);
+
+        OkObjectResult okResult = Assert.IsType<OkObjectResult>(result);
+        List<TicketResponseDTO> response =
+            Assert.IsType<List<TicketResponseDTO>>(okResult.Value);
+
+        if (role == UserRole.User)
+        {
+            Assert.Single(response);
+            Assert.Equal(createdTicket.Id, response[0].Id);
+        }
+        else if (role == UserRole.Technician)
+        {
+            Assert.Single(response);
+            Assert.Equal(assignedTicket.Id, response[0].Id);
+        }
+        else
+        {
+            Assert.Equal(2, response.Count);
+        }
+    }
+
+
+
+    private TicketsController CreateController(
+    TicketDbContext dbContext,
+    int userId,
+    UserRole role)
+    {
+        var service = new TicketService(dbContext);
+        var controller = new TicketsController(service);
+
+        ClaimsIdentity identity = new ClaimsIdentity(
+            new[]
+            {
+            new Claim(ClaimTypes.NameIdentifier, userId.ToString()),
+            new Claim(ClaimTypes.Role, role.ToString())
+            },
+            "TestAuthentication");
+
+        controller.ControllerContext = new ControllerContext
+        {
+            HttpContext = new DefaultHttpContext
+            {
+                User = new ClaimsPrincipal(identity)
+            }
+        };
+
+        return controller;
+    }
+
 
 
 
