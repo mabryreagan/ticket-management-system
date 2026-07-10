@@ -13,47 +13,52 @@ namespace Ticket_API.Controllers
     [ApiController]
     public class UsersController : ControllerBase
     {
-       
+
         private readonly IUserService _userService;
         public UsersController(IUserService userService)
         {
-            _userService = userService;   
+            _userService = userService;
         }
 
 
-        
-        
+
+
         //ENDPOINTS
 
-        [Authorize(Roles ="Admin")]
+        [Authorize(Roles = "Admin")]
         [HttpGet]
         public async Task<IActionResult> GetUsers()
         {
-          var returnList = await _userService.GetUsers();
-          return Ok(returnList);
+            var returnList = await _userService.GetUsers();
+            return Ok(returnList);
         }
 
 
 
 
-        [Authorize(Roles ="Admin")]
+        [Authorize(Roles = "Admin")]
         [HttpGet("{id}")]
         public async Task<IActionResult> GetUserById(int id)
         {
             var result = await _userService.GetUserById(id);
-                        
-                   return result == null? NotFound() : Ok(result); 
+
+            return result == null ? NotFound() : Ok(result);
         }
 
 
 
 
 
-        [Authorize(Roles ="Admin")]
+        [Authorize(Roles = "Admin")]
         [HttpPut("{id}/role")]
         public async Task<IActionResult> UpdateUserRole(int id, UserUpdateRoleDTO request)
         {
-            var response = await _userService.UpdateUserRole(id, request);
+            if (!IsRoleValid(request.Role))
+            {
+                return BadRequest("Invalid Role");
+            }
+
+                var response = await _userService.UpdateUserRole(id, request);
 
             if (response == null)
             {
@@ -66,7 +71,7 @@ namespace Ticket_API.Controllers
 
 
 
-        [Authorize(Roles ="Admin")]
+        [Authorize(Roles = "Admin")]
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteUser(int id)
         {
@@ -82,6 +87,11 @@ namespace Ticket_API.Controllers
         }
 
 
+
+        bool IsRoleValid(UserRole role)
+        {
+            return Enum.IsDefined(typeof(UserRole), role);
+        }
 
     }
 }
