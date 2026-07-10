@@ -1,1 +1,28 @@
-<p>ticket-detail works!</p>
+<div class="mx-auto max-w-3xl p-6">
+  <a routerLink="/tickets" class="text-blue-600 underline">
+    Back to tickets
+  </a>
+
+  @if (isLoading()) {
+    <p class="mt-4">Loading ticket...</p>
+  }
+
+  @if (errorMessage()) {
+    <p class="mt-4 rounded bg-red-100 p-3 text-red-700">{{ errorMessage() }}</p>
+  }
+
+  @if (ticket(); as selectedTicket) {
+    <div class="mt-6 rounded border bg-white p-6 shadow-sm">
+      <h1 class="text-2xl font-bold">{{ selectedTicket.title }}</h1>
+      <p class="mt-4 text-gray-700">Description: {{ selectedTicket.description }}</p>
+
+      <div class="mt-6 space-y-2 text-sm text-gray-600">
+        <p>Status: {{ statusLabels[selectedTicket.status] }}</p>
+        <p>Priority: {{ priorityLabels[selectedTicket.priority] }}</p>
+        <p>Created: {{ selectedTicket.createdDate | date:'medium' }}</p>
+        <p>Created By User ID: {{ selectedTicket.createdByUserId }}</p>
+        <p>Assigned To User ID: {{ selectedTicket.assignedToUserId }}</p>
+      </div>
+    </div>
+  }
+</div>

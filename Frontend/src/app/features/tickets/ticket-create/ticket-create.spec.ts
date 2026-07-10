@@ -1,17 +1,17 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { TicketDetail } from './ticket-detail';
+import { TicketCreate } from './ticket-create';
 
-describe('TicketDetail', () => {
-  let component: TicketDetail;
-  let fixture: ComponentFixture<TicketDetail>;
+describe('TicketCreate', () => {
+  let component: TicketCreate;
+  let fixture: ComponentFixture<TicketCreate>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TicketDetail],
+      imports: [TicketCreate],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(TicketDetail);
+    fixture = TestBed.createComponent(TicketCreate);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

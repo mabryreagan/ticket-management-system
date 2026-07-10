@@ -12,6 +12,31 @@ export interface TicketResponse {
   assignedToUserId: number | null;
 }
 
+export const ticketStatusLabels: Record<number, string> = {
+  0: 'Open',
+  1: 'In Progress',
+  2: 'Resolved',
+  3: 'Closed',
+};
+
+export const ticketPriorityLabels: Record<number, string> = {
+  0: 'Low',
+  1: 'Medium',
+  2: 'High',
+  3: 'Critical',
+};
+
+
+export interface TicketCreateRequest {
+  title: string;
+  description: string;
+  priority: number;
+}
+
+
+
+
+
 @Injectable({
   providedIn: 'root',
 })
@@ -22,4 +47,13 @@ export class Ticket {
   getTickets() {
     return this.http.get<TicketResponse[]>(this.apiUrl);
   }
+
+  getTicketById(id: number) {
+  return this.http.get<TicketResponse>(`${this.apiUrl}/${id}`);
+}
+
+createTicket(request: TicketCreateRequest) {
+  return this.http.post<TicketResponse>(this.apiUrl, request);
+}
+
 }

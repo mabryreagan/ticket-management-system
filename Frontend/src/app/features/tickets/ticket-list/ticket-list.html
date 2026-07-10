@@ -1,7 +1,37 @@
-<h1 class="text-2xl font-bold">Tickets</h1>
+<div class="mx-auto max-w-4xl p-6">
+  <div class="mb-6 flex items-center justify-between">
+    <h1 class="text-2xl font-bold">Tickets</h1>
 
-@if (errorMessage) {
-  <p class="text-red-600">{{ errorMessage }}</p>
-}
+    <button type="button" (click)="logout()" class="rounded bg-gray-800 px-4 py-2 text-white">
+      Logout
+    </button>
+  </div>
 
-<pre>{{ tickets | json }}</pre>
+  @if (isLoading()) {
+    <p>Loading tickets...</p>
+  }
+
+  @if (errorMessage()) {
+    <p class="rounded bg-red-100 p-3 text-red-700">{{ errorMessage() }}</p>
+  }
+
+  <div class="space-y-4">
+    @for (ticket of tickets(); track ticket.id) {
+      <a [routerLink]="['/tickets', ticket.id]" class="block rounded border bg-white p-4 shadow-sm hover:bg-gray-50">
+       <h2 class="text-xl font-bold text-gray-900">
+  {{ ticket.title }}
+</h2>
+
+<div class="mt-3 space-y-2 text-gray-600">
+  <p>Description: {{ ticket.description }}</p>
+  <p>Status: {{ statusLabels[ticket.status] }}</p>
+  <p>Priority: {{ priorityLabels[ticket.priority] }}</p>
+</div>
+        
+
+      </a>
+    } @empty {
+      <p>No tickets found.</p>
+    }
+  </div>
+</div>
