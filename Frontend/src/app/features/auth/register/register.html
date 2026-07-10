@@ -1,1 +1,35 @@
-<p>register works!</p>
+<form (ngSubmit)="onSubmit()" class="max-w-md mx-auto mt-10 space-y-4">
+  <h1 class="text-2xl font-bold">Register</h1>
+
+  <input
+    name="name"
+    [(ngModel)]="name"
+    type="text"
+    placeholder="Name"
+    class="w-full rounded border p-2"
+  />
+
+  <input
+    name="email"
+    [(ngModel)]="email"
+    type="email"
+    placeholder="Email"
+    class="w-full rounded border p-2"
+  />
+
+  <input
+    name="password"
+    [(ngModel)]="password"
+    type="password"
+    placeholder="Password"
+    class="w-full rounded border p-2"
+  />
+
+  @if (errorMessage) {
+    <p class="text-red-600">{{ errorMessage }}</p>
+  }
+
+  <button class="rounded bg-green-600 px-4 py-2 text-white">
+    Register
+  </button>
+</form>

@@ -1,1 +1,33 @@
-<p>login works!</p>
+
+<form (ngSubmit)="onSubmit()" class="max-w-md mx-auto mt-10 space-y-4">
+  <h1 class="text-2xl font-bold">Login</h1>
+
+  <input
+    name="email"
+    [(ngModel)]="email"
+    type="email"
+    placeholder="Email"
+    class="w-full rounded border p-2"
+  />
+
+  <input
+    name="password"
+    [(ngModel)]="password"
+    type="password"
+    placeholder="Password"
+    class="w-full rounded border p-2"
+  />
+
+  @if (errorMessage) {
+    <p class="text-red-600">{{ errorMessage }}</p>
+  }
+
+  <button class="rounded bg-blue-600 px-4 py-2 text-white">
+    Login
+  </button>
+  <p class="text-sm">
+  Don't have an account?
+  <a routerLink="/register" class="text-blue-600 underline">Register</a>
+</p>
+</form>
+
