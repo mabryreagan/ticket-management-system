@@ -28,6 +28,30 @@
           class="mt-6 rounded bg-red-500 px-4 py-2 text-white transition hover:bg-red-700">
         Delete Ticket  
       </button>
+        <div class="mt-6 border-t pt-4">
+  <h2 class="text-lg font-bold text-gray-900">Update Status</h2>
+
+  <div class="mt-3 flex gap-2">
+    <select
+      name="status"
+      [(ngModel)]="selectedStatus"
+      class="rounded border p-2"
+    >
+      <option [ngValue]="0">Open</option>
+      <option [ngValue]="1">In Progress</option>
+      <option [ngValue]="2">Resolved</option>
+      <option [ngValue]="3">Closed</option>
+    </select>
+
+    <button
+      type="button"
+      (click)="updateStatus(selectedTicket.id)"
+      class="rounded bg-blue-600 px-4 py-2 text-white transition hover:bg-blue-700"
+    >
+      Update Status
+    </button>
+  </div>
+</div>
       </div>
     </div>
   }

@@ -33,7 +33,9 @@ export interface TicketCreateRequest {
   priority: number;
 }
 
-
+export interface TicketUpdateStatusRequest {
+  status: number;
+}
 
 
 
@@ -59,5 +61,10 @@ export class Ticket {
   deleteTicket(id: number) {
     return this.http.delete(`${this.apiUrl}/${id}`);
   }
+
+  updateTicketStatus(id: number, request: TicketUpdateStatusRequest) {
+  return this.http.patch<TicketResponse>(`${this.apiUrl}/${id}/status`, request);
+}
+
 }
 

@@ -3,10 +3,11 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink, Router } from '@angular/router';
 import { Ticket, TicketResponse } from '../ticket.service';
 import { ticketPriorityLabels, ticketStatusLabels } from '../ticket.service';
+import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-ticket-detail',
-  imports: [JsonPipe, RouterLink, DatePipe],
+  imports: [JsonPipe, RouterLink, DatePipe, FormsModule],
   templateUrl: './ticket-detail.html',
   styleUrl: './ticket-detail.css',
 })
@@ -17,6 +18,7 @@ export class TicketDetail implements OnInit {
 
   statusLabels = ticketStatusLabels;
   priorityLabels = ticketPriorityLabels;
+  selectedStatus = 0;
 
   ticket = signal<TicketResponse | null>(null);
   errorMessage = signal('');
@@ -47,6 +49,25 @@ export class TicketDetail implements OnInit {
       },
     });
   }
+
+
+
+  updateStatus(id: number) {
+    this.ticketService.updateTicketStatus(id, {
+    status: Number(this.selectedStatus),
+    }).subscribe({
+    next: response => {
+      this.ticket.set(response);
+      this.errorMessage.set('');
+    },
+    error: () => {
+      this.errorMessage.set('Could not update ticket status.');
+    },
+  });
+}
+
+
+
 }
 
 
