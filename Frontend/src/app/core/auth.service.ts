@@ -28,11 +28,13 @@ export class Auth {
   private http = inject(HttpClient);
   private apiUrl = 'https://localhost:5001/api/Auth';
   private tokenKey = 'ticket_api_token';
+  private roleKey ="ticket_api_role"
 
   login(request: LoginRequest) {
     return this.http.post<LoginResponse>(`${this.apiUrl}/login`, request).pipe(
       tap(response => {
         localStorage.setItem(this.tokenKey, response.token);
+        localStorage.setItem(this.roleKey,response.role)
       })
     );
   }
@@ -43,6 +45,7 @@ export class Auth {
 
   logout() {
     localStorage.removeItem(this.tokenKey);
+    localStorage.removeItem(this.roleKey);
   }
 
   getToken() {
@@ -52,4 +55,16 @@ export class Auth {
   isLoggedIn() {
     return !!this.getToken();
   }
+
+  getRole() {
+  return localStorage.getItem(this.roleKey);
+}
+
+isAdmin() {
+  return this.getRole() === '2'; // User.Role.Admin from backend enum where Admin == 2
+}
+
+isTechnician() {
+  return this.getRole() === '1'; // User.Role.Admin from backend enum where tech == 1
+}
 }

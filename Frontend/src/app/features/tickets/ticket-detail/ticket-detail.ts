@@ -4,6 +4,7 @@ import { ActivatedRoute, RouterLink, Router } from '@angular/router';
 import { Ticket, TicketResponse, TicketAdminUpdateRequest } from '../ticket.service';
 import { ticketPriorityLabels, ticketStatusLabels } from '../ticket.service';
 import { FormsModule } from '@angular/forms';
+import { Auth } from '../../../core/auth.service';
 
 @Component({
   selector: 'app-ticket-detail',
@@ -15,6 +16,7 @@ export class TicketDetail implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   private ticketService = inject(Ticket);
+  private auth = inject(Auth);
 
   statusLabels = ticketStatusLabels;
   priorityLabels = ticketPriorityLabels;
@@ -90,6 +92,14 @@ export class TicketDetail implements OnInit {
       this.errorMessage.set('Could not update ticket.');
     },
   });
+
+} 
+  isAdmin() {
+  return this.auth.isAdmin();
+}
+
+canUpdateStatus() {
+  return this.auth.isAdmin() || this.auth.isTechnician();
 }
 
 }
