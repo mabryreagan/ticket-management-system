@@ -1,6 +1,6 @@
 import { DatePipe,JsonPipe } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink, Router } from '@angular/router';
 import { Ticket, TicketResponse } from '../ticket.service';
 import { ticketPriorityLabels, ticketStatusLabels } from '../ticket.service';
 
@@ -12,7 +12,9 @@ import { ticketPriorityLabels, ticketStatusLabels } from '../ticket.service';
 })
 export class TicketDetail implements OnInit {
   private route = inject(ActivatedRoute);
+  private router = inject(Router);
   private ticketService = inject(Ticket);
+
   statusLabels = ticketStatusLabels;
   priorityLabels = ticketPriorityLabels;
 
@@ -34,4 +36,17 @@ export class TicketDetail implements OnInit {
       },
     });
   }
+
+  deleteTicket(id: number) {
+    this.ticketService.deleteTicket(id).subscribe({
+      next: () => {
+        this.router.navigate(['/tickets']);
+      },
+      error: () => {
+        this.errorMessage.set('Could not delete ticket.');
+      },
+    });
+  }
 }
+
+

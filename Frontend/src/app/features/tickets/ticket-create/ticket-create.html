@@ -1,1 +1,44 @@
-<p>ticket-create works!</p>
+<div class="mx-auto max-w-2xl p-6">
+  <a routerLink="/tickets" class="text-blue-600 underline">
+    Back to tickets
+  </a>
+
+  <form (ngSubmit)="onSubmit()" class="mt-6 space-y-4">
+    <h1 class="text-2xl font-bold">Create Ticket</h1>
+
+    <input
+      name="title"
+      [(ngModel)]="title"
+      type="text"
+      placeholder="Title"
+      class="w-full rounded border p-2"
+    />
+
+    <textarea
+      name="description"
+      [(ngModel)]="description"
+      placeholder="Description"
+      rows="5"
+      class="w-full rounded border p-2"
+    ></textarea>
+
+    <select
+      name="priority"
+      [(ngModel)]="priority"
+      class="w-full rounded border p-2"
+    >
+      <option [ngValue]="0">Low</option>
+      <option [ngValue]="1">Medium</option>
+      <option [ngValue]="2">High</option>
+      <option [ngValue]="3">Critical</option>
+    </select>
+
+    @if (errorMessage) {
+      <p class="text-red-600">{{ errorMessage }}</p>
+    }
+
+    <button class="rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700">
+      Create Ticket
+    </button>
+  </form>
+</div>

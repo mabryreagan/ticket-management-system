@@ -49,11 +49,15 @@ export class Ticket {
   }
 
   getTicketById(id: number) {
-  return this.http.get<TicketResponse>(`${this.apiUrl}/${id}`);
+    return this.http.get<TicketResponse>(`${this.apiUrl}/${id}`);
+  }
+
+  createTicket(request: TicketCreateRequest) {
+    return this.http.post<TicketResponse>(this.apiUrl, request);
+  }
+
+  deleteTicket(id: number) {
+    return this.http.delete(`${this.apiUrl}/${id}`);
+  }
 }
 
-createTicket(request: TicketCreateRequest) {
-  return this.http.post<TicketResponse>(this.apiUrl, request);
-}
-
-}
