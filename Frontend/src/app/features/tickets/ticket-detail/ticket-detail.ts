@@ -1,7 +1,7 @@
 import { DatePipe,JsonPipe } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink, Router } from '@angular/router';
-import { Ticket, TicketResponse } from '../ticket.service';
+import { Ticket, TicketResponse, TicketAdminUpdateRequest } from '../ticket.service';
 import { ticketPriorityLabels, ticketStatusLabels } from '../ticket.service';
 import { FormsModule } from '@angular/forms';
 
@@ -19,6 +19,12 @@ export class TicketDetail implements OnInit {
   statusLabels = ticketStatusLabels;
   priorityLabels = ticketPriorityLabels;
   selectedStatus = 0;
+
+  adminTitle = '';
+  adminDescription = '';
+  adminPriority = 0;
+  adminStatus = 0;
+  adminAssignedToUserId: number | null = null;
 
   ticket = signal<TicketResponse | null>(null);
   errorMessage = signal('');
@@ -64,10 +70,26 @@ export class TicketDetail implements OnInit {
       this.errorMessage.set('Could not update ticket status.');
     },
   });
+  }
+
+  adminUpdateTicket(id: number) {
+  const request: TicketAdminUpdateRequest = {
+    title: this.adminTitle,
+    description: this.adminDescription,
+    priority: Number(this.adminPriority),
+    status: Number(this.adminStatus),
+    assignedToUserId: this.adminAssignedToUserId,
+  };
+
+  this.ticketService.adminUpdateTicket(id, request).subscribe({
+    next: response => {
+      this.ticket.set(response);
+      this.errorMessage.set('');
+    },
+    error: () => {
+      this.errorMessage.set('Could not update ticket.');
+    },
+  });
 }
 
-
-
 }
-
-

@@ -53,6 +53,67 @@
   </div>
 </div>
       </div>
+
+      <div class="mt-6 border-t pt-4">
+  <h2 class="text-lg font-bold text-gray-900">Admin Update</h2>
+
+  <div class="mt-3 space-y-3">
+    <input
+      name="adminTitle"
+      [(ngModel)]="adminTitle"
+      type="text"
+      placeholder="New title"
+      class="w-full rounded border p-2"
+    />
+
+    <textarea
+      name="adminDescription"
+      [(ngModel)]="adminDescription"
+      placeholder="New description"
+      rows="4"
+      class="w-full rounded border p-2"
+    ></textarea>
+
+    <select
+      name="adminPriority"
+      [(ngModel)]="adminPriority"
+      class="w-full rounded border p-2"
+    >
+      <option [ngValue]="0">Low</option>
+      <option [ngValue]="1">Medium</option>
+      <option [ngValue]="2">High</option>
+      <option [ngValue]="3">Critical</option>
+    </select>
+
+    <select
+      name="adminStatus"
+      [(ngModel)]="adminStatus"
+      class="w-full rounded border p-2"
+    >
+      <option [ngValue]="0">Open</option>
+      <option [ngValue]="1">In Progress</option>
+      <option [ngValue]="2">Resolved</option>
+      <option [ngValue]="3">Closed</option>
+    </select>
+
+    <input
+      name="adminAssignedToUserId"
+      [(ngModel)]="adminAssignedToUserId"
+      type="number"
+      placeholder="Assigned technician user ID"
+      class="w-full rounded border p-2"
+    />
+
+    <button
+      type="button"
+      (click)="adminUpdateTicket(selectedTicket.id)"
+      class="rounded bg-purple-600 px-4 py-2 text-white transition hover:bg-purple-700"
+    >
+      Update Ticket
+    </button>
+  </div>
+</div>
+
     </div>
   }
 </div>

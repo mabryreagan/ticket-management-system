@@ -12,6 +12,14 @@ export interface TicketResponse {
   assignedToUserId: number | null;
 }
 
+export interface TicketAdminUpdateRequest {
+  title?: string;
+  description?: string;
+  priority?: number;
+  status?: number;
+  assignedToUserId?: number | null;
+}
+
 export const ticketStatusLabels: Record<number, string> = {
   0: 'Open',
   1: 'In Progress',
@@ -64,6 +72,10 @@ export class Ticket {
 
   updateTicketStatus(id: number, request: TicketUpdateStatusRequest) {
   return this.http.patch<TicketResponse>(`${this.apiUrl}/${id}/status`, request);
+}
+
+  adminUpdateTicket(id: number, request: TicketAdminUpdateRequest) {
+  return this.http.patch<TicketResponse>(`${this.apiUrl}/${id}/admin`, request);
 }
 
 }
