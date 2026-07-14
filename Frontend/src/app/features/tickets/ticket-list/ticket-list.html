@@ -117,6 +117,12 @@
   <p>Description: {{ ticket.description }}</p>
   <p>Status: {{ statusLabels[ticket.status] }}</p>
   <p>Priority: {{ priorityLabels[ticket.priority] }}</p>
+  @if (isAdmin() || isUser()) {
+  <p>
+    <span class="font-bold">Assigned:</span>
+    {{ ticket.assignedToUserId === null ? 'No' : 'Yes' }}
+  </p>
+      }
 </div>
         
 

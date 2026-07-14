@@ -24,8 +24,8 @@ export class TicketDetail implements OnInit {
 
   adminTitle = '';
   adminDescription = '';
-  adminPriority = 0;
-  adminStatus = 0;
+  adminPriority: number | null = null ;
+  adminStatus: number | null = null;
 
 
   ticket = signal<TicketResponse | null>(null);
@@ -78,12 +78,14 @@ export class TicketDetail implements OnInit {
 
   adminUpdateTicket(id: number) {
   const request: TicketAdminUpdateRequest = {
-    title: this.adminTitle,
-    description: this.adminDescription,
-    priority: Number(this.adminPriority),
-    status: Number(this.adminStatus),
+  title: this.adminTitle,
+  description: this.adminDescription,
+  priority: this.adminPriority,
+  status: this.adminStatus,
+};
+
    
-  };
+  
 
   this.ticketService.adminUpdateTicket(id, request).subscribe({
     next: response => {

@@ -9,14 +9,16 @@ export interface TicketResponse {
   priority: number;
   status: number;
   createdByUserId: number | null;
+  createdByUserName: string | null;
   assignedToUserId: number | null;
+  assignedToUserName: string | null;
 }
 
 export interface TicketAdminUpdateRequest {
   title?: string;
   description?: string;
-  priority?: number;
-  status?: number;
+  priority?: number | null;
+  status?: number | null;
   assignedToUserId?: number | null;
 }
 
