@@ -1,0 +1,61 @@
+<div class="mx-auto max-w-4xl p-6">
+  <a routerLink="/tickets" class="text-blue-600 underline hover:text-blue-800">
+    Back to tickets
+  </a>
+
+  <div class="mt-6 flex items-center justify-between">
+    <h1 class="text-2xl font-bold">Users</h1>
+  </div>
+
+  @if (isLoading()) {
+    <p class="mt-4">Loading users...</p>
+  }
+
+  @if (errorMessage()) {
+    <p class="mt-4 rounded bg-red-100 p-3 text-red-700">{{ errorMessage() }}</p>
+  }
+
+  <div class="mt-6 space-y-4">
+    @for (user of users(); track user.id) {
+      <div class="rounded border bg-white p-4 shadow-sm">
+        <div>
+          <h2 class="text-lg font-bold">{{ user.name }}</h2>
+          <p class="text-gray-600">{{ user.email }}</p>
+          <p class="text-sm text-gray-500">
+            Current Role: {{ roleLabels[user.role] }}
+          </p>
+        </div>
+
+        <div class="mt-4 flex gap-2">
+          <select
+            name="role-{{ user.id }}"
+            [(ngModel)]="selectedRoles[user.id]"
+            class="rounded border p-2"
+          >
+            <option [ngValue]="0">User</option>
+            <option [ngValue]="1">Technician</option>
+            <option [ngValue]="2">Admin</option>
+          </select>
+
+          <button
+            type="button"
+            (click)="updateRole(user)"
+            class="rounded bg-blue-600 px-4 py-2 text-white transition hover:bg-blue-700"
+          >
+            Update Role
+          </button>
+
+          <button
+            type="button"
+            (click)="deleteUser(user.id)"
+            class="rounded bg-red-500 px-4 py-2 text-white transition hover:bg-red-700"
+          >
+            Delete
+          </button>
+        </div>
+      </div>
+    } @empty {
+      <p>No users found.</p>
+    }
+  </div>
+</div>

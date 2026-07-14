@@ -39,4 +39,10 @@ export class TicketList implements OnInit {
     this.auth.logout();
     this.router.navigate(['/login']);
   }
+
+    isAdmin() {
+  return this.auth.isAdmin();
+}
+
+
 }

@@ -2,9 +2,6 @@
   <div class="mb-6 flex items-center justify-between">
     <h1 class="text-2xl font-bold">Tickets</h1>
 
-   <div class="mb-6 flex items-center justify-between">
-
-
   <div class="flex gap-2">
     <a
       routerLink="/tickets/create"
@@ -12,6 +9,15 @@
     >
       Create Ticket
     </a>
+
+    @if (isAdmin()) {
+  <a
+    routerLink="/users"
+    class="rounded bg-purple-600 px-4 py-2 text-white transition hover:bg-purple-700"
+  >
+    Users
+  </a>
+}
 
     <button
       type="button"
@@ -21,7 +27,7 @@
       Logout
     </button>
   </div>
-</div>
+
   </div>
 
   @if (isLoading()) {
