@@ -28,7 +28,7 @@ export class Auth {
   private http = inject(HttpClient);
   private apiUrl = 'https://localhost:5001/api/Auth';
   private tokenKey = 'ticket_api_token';
-  private roleKey ="ticket_api_role"
+  private roleKey ="ticket_api_role";
 
   login(request: LoginRequest) {
     return this.http.post<LoginResponse>(`${this.apiUrl}/login`, request).pipe(

@@ -45,6 +45,10 @@ export interface TicketUpdateStatusRequest {
   status: number;
 }
 
+export interface TicketAssignRequest {
+  assignedToUserId: number;
+}
+
 
 
 @Injectable({
@@ -76,6 +80,10 @@ export class Ticket {
 
   adminUpdateTicket(id: number, request: TicketAdminUpdateRequest) {
   return this.http.patch<TicketResponse>(`${this.apiUrl}/${id}/admin`, request);
+}
+
+assignTicket(id: number, request: TicketAssignRequest) {
+  return this.http.patch<TicketResponse>(`${this.apiUrl}/${id}/assign`, request);
 }
 
 }

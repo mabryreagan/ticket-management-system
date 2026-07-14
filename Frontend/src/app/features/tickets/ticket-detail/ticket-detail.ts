@@ -32,6 +32,8 @@ export class TicketDetail implements OnInit {
   errorMessage = signal('');
   isLoading = signal(true);
 
+  assignUserId: number | null = null;
+
   ngOnInit(): void {
     const id = Number(this.route.snapshot.paramMap.get('id'));
 
@@ -93,13 +95,36 @@ export class TicketDetail implements OnInit {
     },
   });
 
-} 
-  isAdmin() {
+
+  }
+  assignTicket(id: number) {
+  if (this.assignUserId == null) {
+    this.errorMessage.set('Enter a technician user ID.');
+    return;
+  }
+
+  this.ticketService.assignTicket(id, {
+    assignedToUserId: Number(this.assignUserId),
+  }).subscribe({
+    next: response => {
+      this.ticket.set(response);
+      this.errorMessage.set('');
+      this.assignUserId = null;
+    },
+    error: () => {
+      this.errorMessage.set('Could not assign ticket.');
+    },
+  });
+
+
+
+}
+isAdmin() {
   return this.auth.isAdmin();
 }
-
 canUpdateStatus() {
   return this.auth.isAdmin() || this.auth.isTechnician();
-}
 
 }
+}
+
