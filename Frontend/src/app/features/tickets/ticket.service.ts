@@ -86,5 +86,27 @@ assignTicket(id: number, request: TicketAssignRequest) {
   return this.http.patch<TicketResponse>(`${this.apiUrl}/${id}/assign`, request);
 }
 
+
+searchTickets(term?: string, status?: number | null, priority?: number | null) {
+  const params: Record<string, string> = {};
+
+  if (term && term.trim() !== '') {
+    params['term'] = term;
+  }
+
+  if (status !== null && status !== undefined) {
+    params['status'] = String(status);
+  }
+
+  if (priority !== null && priority !== undefined) {
+    params['priority'] = String(priority);
+  }
+
+  return this.http.get<TicketResponse[]>(`${this.apiUrl}/search`, { params });
 }
+
+
+
+}
+
 

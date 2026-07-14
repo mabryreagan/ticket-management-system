@@ -28,6 +28,8 @@
     </button>
   </div>
 
+    
+
   </div>
 
   @if (isLoading()) {
@@ -37,6 +39,62 @@
   @if (errorMessage()) {
     <p class="rounded bg-red-100 p-3 text-red-700">{{ errorMessage() }}</p>
   }
+
+  <div class="mb-6 rounded border bg-white p-4 shadow-sm">
+  <h2 class="text-lg font-bold text-gray-900">Search Tickets</h2>
+
+  <div class="mt-3 grid gap-3 md:grid-cols-4">
+    <input
+      name="searchTerm"
+      [(ngModel)]="searchTerm"
+      type="text"
+      placeholder="Search title or description"
+      class="rounded border p-2 md:col-span-2"
+    />
+
+    <select
+      name="selectedStatus"
+      [(ngModel)]="selectedStatus"
+      class="rounded border p-2"
+    >
+      <option [ngValue]="null">Any status</option>
+      <option [ngValue]="0">Open</option>
+      <option [ngValue]="1">In Progress</option>
+      <option [ngValue]="2">Resolved</option>
+      <option [ngValue]="3">Closed</option>
+    </select>
+
+    <select
+      name="selectedPriority"
+      [(ngModel)]="selectedPriority"
+      class="rounded border p-2"
+    >
+      <option [ngValue]="null">Any priority</option>
+      <option [ngValue]="0">Low</option>
+      <option [ngValue]="1">Medium</option>
+      <option [ngValue]="2">High</option>
+      <option [ngValue]="3">Critical</option>
+    </select>
+  </div>
+
+  <div class="mt-3 flex gap-2">
+    <button
+      type="button"
+      (click)="searchTickets()"
+      class="rounded bg-blue-600 px-4 py-2 text-white transition hover:bg-blue-700"
+    >
+      Search
+    </button>
+
+    <button
+      type="button"
+      (click)="clearSearch()"
+      class="rounded bg-gray-700 px-4 py-2 text-white transition hover:bg-gray-800"
+    >
+      Clear
+    </button>
+  </div>
+</div>
 
   <div class="space-y-4">
     @for (ticket of tickets(); track ticket.id) {
@@ -58,3 +116,5 @@
     }
   </div>
 </div>
+
+

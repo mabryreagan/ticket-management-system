@@ -16,15 +16,17 @@
       <h1 class="text-2xl font-bold">{{ selectedTicket.title }}</h1>
 
       <p class="mt-4 text-gray-700">
-        Description: {{ selectedTicket.description }}
+        <span class="font-bold">Description:</span> {{ selectedTicket.description }}
       </p>
 
       <div class="mt-6 space-y-2 text-sm text-gray-600">
-        <p>Status: {{ statusLabels[selectedTicket.status] }}</p>
-        <p>Priority: {{ priorityLabels[selectedTicket.priority] }}</p>
-        <p>Created: {{ selectedTicket.createdDate | date:'medium' }}</p>
-        <p>Created By User ID: {{ selectedTicket.createdByUserId }}</p>
-        <p>Assigned To User ID: {{ selectedTicket.assignedToUserId }}</p>
+        <p ><span class="font-bold" >Status:</span> {{ statusLabels[selectedTicket.status] }}</p>
+        <p><span class="font-bold">Priority:</span> {{ priorityLabels[selectedTicket.priority] }}</p>
+        <p><span class="font-bold">Created:</span> {{ selectedTicket.createdDate | date:'medium' }}</p>
+        <p><span class="font-bold">Created By User Id:</span> {{ selectedTicket.createdByUserId }}</p>
+        <p> <span class="font-bold">Assigned to User Id:</span>
+            {{ selectedTicket.assignedToUserId === null ? 'Ticket currently not assigned' : selectedTicket.assignedToUserId }}
+        </p>
       </div>
 
       @if (isTech()) {

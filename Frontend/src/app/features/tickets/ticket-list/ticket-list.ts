@@ -4,10 +4,11 @@ import { Router, RouterLink } from '@angular/router';
 import { Auth } from '../../../core/auth.service';
 import { Ticket, TicketResponse } from '../ticket.service';
 import { ticketPriorityLabels, ticketStatusLabels } from '../ticket.service';
+import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-ticket-list',
-  imports: [JsonPipe, RouterLink],
+  imports: [JsonPipe, RouterLink, FormsModule],
   templateUrl: './ticket-list.html',
   styleUrl: './ticket-list.css',
 })
@@ -21,6 +22,10 @@ export class TicketList implements OnInit {
   isLoading = signal(true);
   statusLabels = ticketStatusLabels;
   priorityLabels = ticketPriorityLabels;
+
+  searchTerm = '';
+  selectedStatus: number | null = null;
+  selectedPriority: number | null = null;
 
   ngOnInit(): void {
     this.ticketService.getTickets().subscribe({
@@ -44,5 +49,33 @@ export class TicketList implements OnInit {
   return this.auth.isAdmin();
 }
 
+
+searchTickets() {
+  this.isLoading.set(true);
+
+  this.ticketService.searchTickets(
+    this.searchTerm,
+    this.selectedStatus,
+    this.selectedPriority
+  ).subscribe({
+    next: response => {
+      this.tickets.set(response);
+      this.errorMessage.set('');
+      this.isLoading.set(false);
+    },
+    error: () => {
+      this.errorMessage.set('Could not search tickets.');
+      this.isLoading.set(false);
+    },
+  });
+}
+
+clearSearch() {
+  this.searchTerm = '';
+  this.selectedStatus = null;
+  this.selectedPriority = null;
+
+  this.ngOnInit();
+}
 
 }
