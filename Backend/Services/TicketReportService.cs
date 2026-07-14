@@ -20,20 +20,19 @@ namespace Ticket_API.Services
         public async Task<TicketReportDTO> GetTicketReportDTO()
         {
 
-            
 
-
-            var results = await  _dbContext.Tickets
-                .OrderByDescending (ticket => ticket.CreatedDate)
-                .Select(ticket => new TicketRowDTO
+            var results = await _dbContext.Tickets
+            .OrderByDescending(ticket => ticket.Priority)
+            .ThenByDescending(ticket => ticket.CreatedDate)
+            .Select(ticket => new TicketRowDTO
             {
                 Id = ticket.Id,
-                Title = ticket.Title,
-                Status = ticket.Status,
-                Priority = ticket.Priority,
-                CreatedDate = ticket.CreatedDate,
-
-            }).ToListAsync();
+             Title = ticket.Title,
+             Status = ticket.Status,
+            Priority = ticket.Priority,
+            CreatedDate = ticket.CreatedDate,
+             })
+             .ToListAsync();
 
 
             TicketReportDTO returnDTO = new TicketReportDTO
