@@ -27,7 +27,7 @@
         <p>Assigned To User ID: {{ selectedTicket.assignedToUserId }}</p>
       </div>
 
-      @if (canUpdateStatus()) {
+      @if (isTech()) {
         <div class="mt-6 border-t pt-4">
           <h2 class="text-lg font-bold text-gray-900">Update Status</h2>
 
@@ -75,17 +75,20 @@
               class="w-full rounded border p-2"
             ></textarea>
 
+            <h2 class="font-bold" >Priority</h2>
             <select
               name="adminPriority"
               [(ngModel)]="adminPriority"
               class="w-full rounded border p-2"
             >
+            
               <option [ngValue]="0">Low</option>
               <option [ngValue]="1">Medium</option>
               <option [ngValue]="2">High</option>
               <option [ngValue]="3">Critical</option>
             </select>
 
+            <h2 class = "font-bold">Status</h2>
             <select
               name="adminStatus"
               [(ngModel)]="adminStatus"
@@ -97,13 +100,7 @@
               <option [ngValue]="3">Closed</option>
             </select>
 
-            <input
-              name="adminAssignedToUserId"
-              [(ngModel)]="adminAssignedToUserId"
-              type="number"
-              placeholder="Assigned technician user ID"
-              class="w-full rounded border p-2"
-            />
+            
 
             <button
               type="button"

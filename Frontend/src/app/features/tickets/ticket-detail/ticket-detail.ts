@@ -26,7 +26,7 @@ export class TicketDetail implements OnInit {
   adminDescription = '';
   adminPriority = 0;
   adminStatus = 0;
-  adminAssignedToUserId: number | null = null;
+
 
   ticket = signal<TicketResponse | null>(null);
   errorMessage = signal('');
@@ -82,7 +82,7 @@ export class TicketDetail implements OnInit {
     description: this.adminDescription,
     priority: Number(this.adminPriority),
     status: Number(this.adminStatus),
-    assignedToUserId: this.adminAssignedToUserId,
+   
   };
 
   this.ticketService.adminUpdateTicket(id, request).subscribe({
@@ -116,15 +116,12 @@ export class TicketDetail implements OnInit {
     },
   });
 
-
-
 }
 isAdmin() {
   return this.auth.isAdmin();
 }
-canUpdateStatus() {
-  return this.auth.isAdmin() || this.auth.isTechnician();
-
+isTech() {
+  return this.auth.isTech();
 }
 }
 
