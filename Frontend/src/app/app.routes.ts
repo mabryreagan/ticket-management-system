@@ -5,6 +5,7 @@ import { TicketList } from './features/tickets/ticket-list/ticket-list';
 import { TicketDetail } from './features/tickets/ticket-detail/ticket-detail';
 import { TicketCreate } from './features/tickets/ticket-create/ticket-create';
 import { UserList } from './features/users/user-list/user-list';
+import { TicketReport } from './features/ticket-report/ticket-report';
 
 
 export const routes: Routes = [
@@ -14,5 +15,6 @@ export const routes: Routes = [
   { path: 'tickets/create', component: TicketCreate },
   { path: 'tickets/:id', component: TicketDetail },
   { path: 'users', component: UserList },
+  { path: 'reports/tickets', component: TicketReport },
   { path: '', redirectTo: 'login', pathMatch: 'full' },
 ];

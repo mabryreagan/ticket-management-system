@@ -49,6 +49,10 @@ export class TicketList implements OnInit {
   return this.auth.isAdmin();
 }
 
+isUser(){
+  return this.auth.isUser();
+}
+
 
 searchTickets() {
   this.isLoading.set(true);

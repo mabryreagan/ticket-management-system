@@ -65,6 +65,10 @@ isAdmin() {
 }
 
 isTech() {
-  return this.getRole() === '1'; // User.Role.Admin from backend enum where tech == 1
+  return this.getRole() === '1'; // User.Role.Tech from backend enum where tech == 1
+}
+
+isUser(){
+  return this.getRole()==='0';// // User.Role.User from backend where enum User == 0
 }
 }

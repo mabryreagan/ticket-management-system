@@ -1,0 +1,60 @@
+<div class="mx-auto max-w-5xl p-6">
+  <a routerLink="/tickets" class="text-blue-600 underline hover:text-blue-800">
+    Back to tickets
+  </a>
+
+  @if (isLoading()) {
+    <p class="mt-4">Loading ticket report...</p>
+  }
+
+  @if (errorMessage()) {
+    <p class="mt-4 rounded bg-red-100 p-3 text-red-700">{{ errorMessage() }}</p>
+  }
+
+  @if (report(); as ticketReport) {
+    <div class="mt-6 rounded border bg-white p-6 shadow-sm">
+      <h1 class="text-2xl font-bold">{{ ticketReport.reportTitle }}</h1>
+
+      <p class="mt-2 text-sm text-gray-600">
+        <span class="font-bold">Generated:</span>
+        {{ ticketReport.generatedAt | date:'medium' }}
+      </p>
+
+      <div class="mt-6 overflow-x-auto">
+        <table class="w-full border-collapse text-left text-sm">
+          <thead>
+  <tr class="border-b bg-gray-100">
+    <th class="p-2">ID</th>
+    <th class="p-2">Title</th>
+    <th class="p-2">Status</th>
+    <th class="p-2">Priority</th>
+    <th class="p-2">Created</th>
+    <th class="p-2">Assigned To</th>
+  </tr>
+</thead>
+
+          <tbody>
+            @for (ticket of ticketReport.ticketRows; track ticket.id) {
+  <tr class="border-b hover:bg-gray-50">
+    <td class="p-2">{{ ticket.id }}</td>
+    <td class="p-2">{{ ticket.title }}</td>
+    <td class="p-2">{{ statusLabels[ticket.status] }}</td>
+    <td class="p-2">{{ priorityLabels[ticket.priority] }}</td>
+    <td class="p-2">{{ ticket.createdDate | date:'medium' }}</td>
+    <td class="p-2">
+      {{ ticket.assignedToUserName === null ? 'Unassigned' : ticket.assignedToUserName }}
+    </td>
+  </tr>
+} @empty {
+  <tr>
+    <td colspan="6" class="p-4 text-center text-gray-600">
+      No tickets found in this report.
+    </td>
+  </tr>
+}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+</div>

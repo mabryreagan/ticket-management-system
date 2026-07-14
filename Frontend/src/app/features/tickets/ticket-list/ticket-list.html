@@ -3,12 +3,15 @@
     <h1 class="text-2xl font-bold">Tickets</h1>
 
   <div class="flex gap-2">
+
+    @if (isUser()){
     <a
       routerLink="/tickets/create"
       class="rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700"
     >
       Create Ticket
     </a>
+  }
 
     @if (isAdmin()) {
   <a
@@ -17,7 +20,14 @@
   >
     Users
   </a>
+  <a
+    routerLink="/reports/tickets"
+    class="rounded bg-green-600 px-4 py-2 text-white transition hover:bg-green-700"
+  >
+    Reports
+  </a>
 }
+  
 
     <button
       type="button"
