@@ -8,9 +8,7 @@ namespace Ticket_API.Services
 
         Task<TicketReportDTO> GetTicketReportDTO();
 
-
-
-
+        Task<List<TechnicianWorkloadRowDTO>> GetTechnicianWorkloadReport();
     }
     
     

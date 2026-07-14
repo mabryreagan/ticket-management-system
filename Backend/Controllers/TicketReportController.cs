@@ -18,6 +18,8 @@ namespace Ticket_API.Controllers
             this._reportService = reportService;
         }
 
+        //Endpoints
+
         [HttpGet]
         public async  Task<IActionResult> GetTicketReport()
         {
@@ -27,6 +29,14 @@ namespace Ticket_API.Controllers
             return Ok(results);
 
         }
+
+        [HttpGet("technician-workload")]
+        public async Task<IActionResult> GetTechnicianWorkloadReport()
+        {
+            var result = await _reportService.GetTechnicianWorkloadReport();
+            return Ok(result);
+        }
+
 
 
     }

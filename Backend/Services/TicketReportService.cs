@@ -1,10 +1,8 @@
 ﻿
-
-
-
 using Microsoft.EntityFrameworkCore;
 using Ticket_API.Data;
 using Ticket_API.DTO;
+using Ticket_API.Models;
 
 namespace Ticket_API.Services
 {
@@ -47,7 +45,40 @@ namespace Ticket_API.Services
 
             return returnDTO;
         }
-    
-    
+
+        public async Task<List<TechnicianWorkloadRowDTO>> GetTechnicianWorkloadReport()
+        {
+            return await _dbContext.Users
+                .Where(user => user.Role == UserRole.Technician)
+                .Select(user => new TechnicianWorkloadRowDTO
+                {
+                    TechnicianId = user.Id,
+                    TechnicianName = user.Name,
+
+                    TotalTickets = user.AssignedTickets == null
+                        ? 0
+                        : user.AssignedTickets.Count,
+
+                    OpenTickets = user.AssignedTickets == null
+                        ? 0
+                        : user.AssignedTickets.Count(ticket => ticket.Status == TicketStatus.Open),
+
+                    InProgressTickets = user.AssignedTickets == null
+                        ? 0
+                        : user.AssignedTickets.Count(ticket => ticket.Status == TicketStatus.InProgress),
+
+                    ResolvedTickets = user.AssignedTickets == null
+                        ? 0
+                        : user.AssignedTickets.Count(ticket => ticket.Status == TicketStatus.Resolved),
+
+                    ClosedTickets = user.AssignedTickets == null
+                        ? 0
+                        : user.AssignedTickets.Count(ticket => ticket.Status == TicketStatus.Closed)
+                })
+                .ToListAsync();
+        }
+
+
+
     }
 }
