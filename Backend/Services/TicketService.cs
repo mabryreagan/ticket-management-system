@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 using Ticket_API.Data;
 using Ticket_API.DTO;
 using Ticket_API.Models;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
 
 namespace Ticket_API.Services
 {
@@ -45,7 +46,7 @@ namespace Ticket_API.Services
             return await query
             .OrderByDescending(ticket => ticket.CreatedDate)
              .Select(ticket => new TicketResponseDTO
-                 {
+             {
                  Id = ticket.Id,
                  Title = ticket.Title,
                  Description = ticket.Description,
@@ -53,10 +54,9 @@ namespace Ticket_API.Services
                  Priority = ticket.Priority,
                  Status = ticket.Status,
                  CreatedByUserId = ticket.CreatedByUserId,
-                
                  AssignedToUserId = ticket.AssignedToUserId,
-                
-                 })
+
+             })
                 .ToListAsync();
         }
 
@@ -64,7 +64,7 @@ namespace Ticket_API.Services
 
 
 
-        public async Task<TicketResponseDTO?> GetTicketById(int id, int currentUserId,UserRole currentUserRole)
+        public async Task<TicketResponseDTO?> GetTicketById(int id, int currentUserId, UserRole currentUserRole)
         {
 
             IQueryable<Ticket> query = _dbContext.Tickets.AsQueryable();
@@ -98,7 +98,7 @@ namespace Ticket_API.Services
                    CreatedByUserId = t.CreatedByUserId,
                    AssignedToUserId = t.AssignedToUserId,
                    AssignedToUserName = t.AssignedToUser == null ? null : t.AssignedToUser.Name,
-                    CreatedByUserName = t.CreatedByUser == null ? null : t.CreatedByUser.Name
+                   CreatedByUserName = t.CreatedByUser == null ? null : t.CreatedByUser.Name
                }).FirstOrDefaultAsync();
 
             return ticketDTO;
@@ -111,7 +111,7 @@ namespace Ticket_API.Services
 
         public async Task<TicketResponseDTO> InsertTicket(TicketCreateDTO request, int currentUserId)
         {
-          
+
             Ticket newTicket = new Ticket
             {
                 Title = request.Title,
@@ -124,20 +124,7 @@ namespace Ticket_API.Services
             await _dbContext.Tickets.AddAsync(newTicket);
             await _dbContext.SaveChangesAsync();
 
-            TicketResponseDTO response = new TicketResponseDTO
-            {
-                Id = newTicket.Id,
-                Title = newTicket.Title,
-                Description = newTicket.Description,
-                CreatedDate = newTicket.CreatedDate,
-                Priority = newTicket.Priority,
-                Status = newTicket.Status,
-                CreatedByUserId = newTicket.CreatedByUserId,
-                AssignedToUserId = newTicket.AssignedToUserId
-            };
-
-
-            return response;
+            return await GetTicketResponseById(newTicket.Id) ?? throw new InvalidOperationException("Created ticket could not be loaded.");
 
         }
 
@@ -188,7 +175,7 @@ namespace Ticket_API.Services
             {
                 return new List<TicketResponseDTO>();
             }
-            
+
 
             if (status != null)
             {
@@ -228,7 +215,7 @@ namespace Ticket_API.Services
                     CreatedByUserId = ticket.CreatedByUserId,
                     AssignedToUserId = ticket.AssignedToUserId
                 }).ToList();
-                
+
         }
 
 
@@ -241,7 +228,7 @@ namespace Ticket_API.Services
             var ticket = await _dbContext.Tickets
                 .Where(t => t.Id == id).FirstOrDefaultAsync();
 
-            if (ticket == null) 
+            if (ticket == null)
             {
                 return null;
             }
@@ -252,23 +239,11 @@ namespace Ticket_API.Services
             }
 
             ticket.Status = dto.Status;
-            
+
             await _dbContext.SaveChangesAsync();
 
-             TicketResponseDTO response = new TicketResponseDTO
-            {
-                    Id = ticket.Id,
-                    Title = ticket.Title,
-                    Description = ticket.Description, 
-                    CreatedDate = ticket.CreatedDate,
-                    Priority = ticket.Priority,
-                    Status = ticket.Status,
-                    CreatedByUserId = ticket.CreatedByUserId,
-                    AssignedToUserId= ticket.AssignedToUserId
+            return await GetTicketResponseById(id);
 
-            };
-
-            return response;
 
 
         }
@@ -291,7 +266,7 @@ namespace Ticket_API.Services
                 return null;
             }
 
-            if(ticket.Status == TicketStatus.Closed) //ensure ticket hasnt been closed
+            if (ticket.Status == TicketStatus.Closed) //ensure ticket hasnt been closed
             {
                 return null;
             }
@@ -310,10 +285,67 @@ namespace Ticket_API.Services
             //Assign to technition
             ticket.AssignedToUserId = dto.AssignedToUserId;
 
-            await _dbContext.SaveChangesAsync();
 
             await _dbContext.SaveChangesAsync();
 
+            return await GetTicketResponseById(id);
+
+
+        }
+
+
+
+
+
+        // allows admins to update all but the ticket id, DateTime it was created, and User id that created the ticket.
+        public async Task<TicketResponseDTO?> UpdateTicketAdmin(int id, TicketAdminUpdateDTO dto)
+        {
+            Ticket? ticket = await _dbContext.Tickets
+                .Where(t => t.Id == id)
+                .FirstOrDefaultAsync();
+
+
+            if (ticket == null)
+            {
+                return null;
+            }
+
+
+            if (dto.AssignedToUserId != null) // check if ticket is being reassigned to another tech.
+            {
+                if (ticket.Status == TicketStatus.Closed) // ensure ticket has not been closed before trying to reasign.
+                {
+                    return null;
+                }
+
+                bool technicianExists = await _dbContext.Users  // check if assignment is to a tech/tech exists
+                    .AnyAsync(user =>
+                        user.Id == dto.AssignedToUserId.Value &&
+                        user.Role == UserRole.Technician);
+
+                if (!technicianExists)
+                {
+                    return null;
+                }
+            }
+
+
+
+            ticket.Title = dto.Title ?? ticket.Title;
+            ticket.Description = dto.Description ?? ticket.Description;
+            ticket.Priority = dto.Priority ?? ticket.Priority;
+            ticket.Status = dto.Status ?? ticket.Status;
+            ticket.AssignedToUserId = dto.AssignedToUserId ?? ticket.AssignedToUserId;
+
+            await _dbContext.SaveChangesAsync();
+
+            return await GetTicketResponseById(id);
+        }
+
+
+        //DTO builder helper method
+        private async Task<TicketResponseDTO?> GetTicketResponseById(int id)
+        {
             return await _dbContext.Tickets
                 .Where(ticket => ticket.Id == id)
                 .Select(ticket => new TicketResponseDTO
@@ -333,68 +365,6 @@ namespace Ticket_API.Services
         }
 
 
-
-
-
-        // allows admins to update all but the ticket id, DateTime it was created, and User id that created the ticket.
-        public async Task<TicketResponseDTO?> UpdateTicketAdmin(int id, TicketAdminUpdateDTO dto)
-        {
-            Ticket? ticket = await _dbContext.Tickets
-                .Where(t => t.Id == id)
-                .FirstOrDefaultAsync();
-
-            
-            if (ticket == null)
-            {
-                return null;
-            }
-
-           
-            if (dto.AssignedToUserId != null) // check if ticket is being reassigned to another tech.
-            {
-                if (ticket.Status == TicketStatus.Closed) // ensure ticket has not been closed before trying to reasign.
-                {
-                    return null;
-                }
-
-                bool technicianExists = await _dbContext.Users  // check if assignment is to a tech/tech exists
-                    .AnyAsync(user =>
-                        user.Id == dto.AssignedToUserId.Value &&
-                        user.Role == UserRole.Technician);
-
-                if (!technicianExists)
-                {
-                    return null;
-                }
-            }
-
-           
-
-            ticket.Title = dto.Title ?? ticket.Title;
-            ticket.Description = dto.Description ?? ticket.Description;
-            ticket.Priority = dto.Priority ?? ticket.Priority;
-            ticket.Status = dto.Status ?? ticket.Status;
-            ticket.AssignedToUserId = dto.AssignedToUserId ?? ticket.AssignedToUserId;
-
-            await _dbContext.SaveChangesAsync();
-
-            TicketResponseDTO response = new TicketResponseDTO
-            {
-                Id = ticket.Id,
-                Title = ticket.Title,
-                Description = ticket.Description,
-                CreatedDate = ticket.CreatedDate,
-                Priority = ticket.Priority,
-                Status = ticket.Status,
-                CreatedByUserId = ticket.CreatedByUserId,
-                AssignedToUserId = ticket.AssignedToUserId
-            };
-
-            return response;
-        }
-
-
-    
 
 
 
