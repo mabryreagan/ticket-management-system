@@ -22,17 +22,18 @@ namespace Ticket_API.Services
 
 
             var results = await _dbContext.Tickets
-            .OrderByDescending(ticket => ticket.Priority)
-            .ThenByDescending(ticket => ticket.CreatedDate)
-            .Select(ticket => new TicketRowDTO
-            {
-                Id = ticket.Id,
-             Title = ticket.Title,
-             Status = ticket.Status,
+        .OrderByDescending(ticket => ticket.CreatedDate)
+        .ThenByDescending(ticket => ticket.Priority)
+        .Select(ticket => new TicketRowDTO
+        {
+            Id = ticket.Id,
+            Title = ticket.Title,
+            Status = ticket.Status,
             Priority = ticket.Priority,
             CreatedDate = ticket.CreatedDate,
-             })
-             .ToListAsync();
+            AssignedToUserId = ticket.AssignedToUserId,
+            AssignedToUserName = ticket.AssignedToUser == null ? null : ticket.AssignedToUser.Name
+        }).ToListAsync();
 
 
             TicketReportDTO returnDTO = new TicketReportDTO

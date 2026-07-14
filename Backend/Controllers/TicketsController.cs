@@ -112,7 +112,7 @@ namespace Ticket_API.Controllers
 
 
 
-        [Authorize("Roles=User")]
+       [Authorize(Roles = "User")]
         [HttpPost]
         public async Task<IActionResult> CreateTicket(TicketCreateDTO ticket)
         {
