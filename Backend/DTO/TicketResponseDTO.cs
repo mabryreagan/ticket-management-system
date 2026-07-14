@@ -18,6 +18,11 @@ namespace Ticket_API.DTO
 
         public int? CreatedByUserId { get; set; }
 
+        public string? CreatedByUserName { get; set; }
+
         public int? AssignedToUserId { get; set; }
+
+        public string? AssignedToUserName { get; set; }
+
     }
 }

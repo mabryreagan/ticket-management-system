@@ -1,6 +1,7 @@
 ﻿
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
+using System.Net.Sockets;
 using System.Runtime.CompilerServices;
 using Ticket_API.Data;
 using Ticket_API.DTO;
@@ -42,21 +43,21 @@ namespace Ticket_API.Services
             }
 
             return await query
-                .OrderByDescending(ticket => ticket.CreatedDate)
-                .Select(ticket => new TicketResponseDTO
-                {
-                    Id = ticket.Id,
-                    Title = ticket.Title,
-                    Description = ticket.Description,
-                    CreatedDate = ticket.CreatedDate,
-                    Priority = ticket.Priority,
-                    Status = ticket.Status,
-                    CreatedByUserId = ticket.CreatedByUserId,
-                    AssignedToUserId = ticket.AssignedToUserId
-                })
+            .OrderByDescending(ticket => ticket.CreatedDate)
+             .Select(ticket => new TicketResponseDTO
+                 {
+                 Id = ticket.Id,
+                 Title = ticket.Title,
+                 Description = ticket.Description,
+                 CreatedDate = ticket.CreatedDate,
+                 Priority = ticket.Priority,
+                 Status = ticket.Status,
+                 CreatedByUserId = ticket.CreatedByUserId,
+                
+                 AssignedToUserId = ticket.AssignedToUserId,
+                
+                 })
                 .ToListAsync();
-
-
         }
 
 
@@ -84,8 +85,6 @@ namespace Ticket_API.Services
                 return null;
             }
 
-
-
             var ticketDTO = await query
                .Where(t => t.Id == id)
                .Select(t => new TicketResponseDTO
@@ -97,7 +96,9 @@ namespace Ticket_API.Services
                    Priority = t.Priority,
                    Status = t.Status,
                    CreatedByUserId = t.CreatedByUserId,
-                   AssignedToUserId = t.AssignedToUserId
+                   AssignedToUserId = t.AssignedToUserId,
+                   AssignedToUserName = t.AssignedToUser == null ? null : t.AssignedToUser.Name,
+                    CreatedByUserName = t.CreatedByUser == null ? null : t.CreatedByUser.Name
                }).FirstOrDefaultAsync();
 
             return ticketDTO;
@@ -311,19 +312,24 @@ namespace Ticket_API.Services
 
             await _dbContext.SaveChangesAsync();
 
-            TicketResponseDTO response = new TicketResponseDTO
-            {
-                Id = ticket.Id,
-                Title = ticket.Title,
-                Description = ticket.Description,
-                CreatedDate = ticket.CreatedDate,
-                Priority = ticket.Priority,
-                Status = ticket.Status,
-                CreatedByUserId = ticket.CreatedByUserId,
-                AssignedToUserId = ticket.AssignedToUserId
-            };
+            await _dbContext.SaveChangesAsync();
 
-            return response;
+            return await _dbContext.Tickets
+                .Where(ticket => ticket.Id == id)
+                .Select(ticket => new TicketResponseDTO
+                {
+                    Id = ticket.Id,
+                    Title = ticket.Title,
+                    Description = ticket.Description,
+                    CreatedDate = ticket.CreatedDate,
+                    Priority = ticket.Priority,
+                    Status = ticket.Status,
+                    CreatedByUserId = ticket.CreatedByUserId,
+                    CreatedByUserName = ticket.CreatedByUser == null ? null : ticket.CreatedByUser.Name,
+                    AssignedToUserId = ticket.AssignedToUserId,
+                    AssignedToUserName = ticket.AssignedToUser == null ? null : ticket.AssignedToUser.Name
+                })
+                .FirstOrDefaultAsync();
         }
 
 
