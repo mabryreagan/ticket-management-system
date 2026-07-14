@@ -1,14 +1,14 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Ticket_API.Data;
-using Ticket_API.Models;
+using System.Security.Claims;
 using Ticket_API.DTO;
-using Microsoft.EntityFrameworkCore;
+using Ticket_API.Models;
 using Ticket_API.Services;
-using Microsoft.AspNetCore.Authorization;
 
 namespace Ticket_API.Controllers
 {
+    [Authorize(Roles = "Admin")]
     [Route("api/[controller]")]
     [ApiController]
     public class UsersController : ControllerBase
@@ -25,7 +25,6 @@ namespace Ticket_API.Controllers
 
         //ENDPOINTS
 
-        [Authorize(Roles = "Admin")]
         [HttpGet]
         public async Task<IActionResult> GetUsers()
         {
@@ -36,7 +35,7 @@ namespace Ticket_API.Controllers
 
 
 
-        [Authorize(Roles = "Admin")]
+      
         [HttpGet("{id}")]
         public async Task<IActionResult> GetUserById(int id)
         {
@@ -49,10 +48,22 @@ namespace Ticket_API.Controllers
 
 
 
-        [Authorize(Roles = "Admin")]
+    
         [HttpPut("{id}/role")]
         public async Task<IActionResult> UpdateUserRole(int id, UserUpdateRoleDTO request)
         {
+            string? idClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            if (!int.TryParse(idClaim, out int currentUserId))
+            {
+                return Unauthorized();
+            }
+
+            if (id == currentUserId)
+            {
+                return BadRequest("Admins cannot change their own role.");
+            }
+
             if (!IsRoleValid(request.Role))
             {
                 return BadRequest("Invalid Role");
@@ -71,10 +82,22 @@ namespace Ticket_API.Controllers
 
 
 
-        [Authorize(Roles = "Admin")]
+      
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteUser(int id)
         {
+            string? idClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            if (!int.TryParse(idClaim, out int currentUserId))
+            {
+                return Unauthorized();
+            }
+
+            if (id == currentUserId)
+            {
+                return BadRequest("Admins cannot delete their own account.");
+            }
+
             var response = await _userService.DeleteUser(id);
 
             if (response)
