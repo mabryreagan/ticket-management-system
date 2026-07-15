@@ -1,4 +1,4 @@
-import { JsonPipe } from '@angular/common';
+
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Auth } from '../../../core/auth.service';
@@ -8,7 +8,7 @@ import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-ticket-list',
-  imports: [JsonPipe, RouterLink, FormsModule],
+  imports: [ RouterLink, FormsModule],
   templateUrl: './ticket-list.html',
   styleUrl: './ticket-list.css',
 })
@@ -26,6 +26,8 @@ export class TicketList implements OnInit {
   searchTerm = '';
   selectedStatus: number | null = null;
   selectedPriority: number | null = null;
+  selectedAssignment: boolean | null = null;
+
 
   ngOnInit(): void {
     this.ticketService.getTickets().subscribe({
@@ -60,7 +62,8 @@ searchTickets() {
   this.ticketService.searchTickets(
     this.searchTerm,
     this.selectedStatus,
-    this.selectedPriority
+    this.selectedPriority,
+    this.selectedAssignment
   ).subscribe({
     next: response => {
       this.tickets.set(response);
@@ -78,7 +81,7 @@ clearSearch() {
   this.searchTerm = '';
   this.selectedStatus = null;
   this.selectedPriority = null;
-
+  this.selectedAssignment = null;
   this.ngOnInit();
 }
 

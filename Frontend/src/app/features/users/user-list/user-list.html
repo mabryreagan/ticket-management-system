@@ -27,6 +27,11 @@
         </div>
 
         <div class="mt-4 flex gap-2">
+          @if (isCurrentUser(user.id)) {
+        <p class="text-sm text-gray-600">
+         Admins cannot delete or change their own role.
+        </p>
+      } @else {
           <select
             name="role-{{ user.id }}"
             [(ngModel)]="selectedRoles[user.id]"
@@ -52,6 +57,7 @@
           >
             Delete
           </button>
+        }
         </div>
       </div>
     } @empty {

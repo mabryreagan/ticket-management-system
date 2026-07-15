@@ -85,6 +85,19 @@
       <option [ngValue]="2">High</option>
       <option [ngValue]="3">Critical</option>
     </select>
+
+    @if (isAdmin()) {
+  <select
+    name="selectedAssignment"
+    [(ngModel)]="selectedAssignment"
+    class="rounded border p-2"
+  >
+    <option [ngValue]="null">Any assignment</option>
+    <option [ngValue]="true">Assigned</option>
+    <option [ngValue]="false">Unassigned</option>
+  </select>
+}
+
   </div>
 
   <div class="mt-3 flex gap-2">

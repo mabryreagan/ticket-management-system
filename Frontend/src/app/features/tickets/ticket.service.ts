@@ -89,7 +89,12 @@ assignTicket(id: number, request: TicketAssignRequest) {
 }
 
 
-searchTickets(term?: string, status?: number | null, priority?: number | null) {
+searchTickets(
+  term?: string,
+  status?: number | null,
+  priority?: number | null,
+  isAssigned?: boolean | null
+) {
   const params: Record<string, string> = {};
 
   if (term && term.trim() !== '') {
@@ -102,6 +107,10 @@ searchTickets(term?: string, status?: number | null, priority?: number | null) {
 
   if (priority !== null && priority !== undefined) {
     params['priority'] = String(priority);
+  }
+
+  if (isAssigned !== null && isAssigned !== undefined) {
+    params['isAssigned'] = String(isAssigned);
   }
 
   return this.http.get<TicketResponse[]>(`${this.apiUrl}/search`, { params });

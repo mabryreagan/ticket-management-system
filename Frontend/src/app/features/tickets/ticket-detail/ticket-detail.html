@@ -154,6 +154,15 @@
             >
               Assign
             </button>
+            @if (isAdmin()) {
+  <a
+  [routerLink]="['/reports/technician-workload']"
+  [queryParams]="{ returnToTicketId: selectedTicket.id }"
+  class="rounded bg-slate-700 px-4 py-2 text-white transition hover:bg-slate-900"
+>
+  Technician Report
+</a>
+}
           </div>
         </div>
 

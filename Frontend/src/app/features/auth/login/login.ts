@@ -13,6 +13,7 @@ export class Login {
   private auth = inject(Auth);
   private router = inject(Router);
 
+
   email = '';
   password = '';
   errorMessage = '';
@@ -30,4 +31,5 @@ export class Login {
       },
     });
   }
+
 }

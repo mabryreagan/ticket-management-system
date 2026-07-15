@@ -1,35 +1,70 @@
-<form (ngSubmit)="onSubmit()" class="max-w-md mx-auto mt-10 space-y-4">
+<form
+  #registerForm="ngForm"
+  (ngSubmit)="registerForm.valid && onSubmit()"
+  class="max-w-md mx-auto mt-10 space-y-4"
+>
   <h1 class="text-2xl font-bold">Register</h1>
 
   <input
+    #nameInput="ngModel"
     name="name"
     [(ngModel)]="name"
     type="text"
     placeholder="Name"
+    required
     class="w-full rounded border p-2"
   />
-
+@if(nameInput.invalid && nameInput.touched){
+  <p class="text-sm text-red-500">Name is required </p>
+}
   <input
+    #emailInput="ngModel"
     name="email"
     [(ngModel)]="email"
     type="email"
     placeholder="Email"
+    required
     class="w-full rounded border p-2"
   />
-
-  <input
-    name="password"
-    [(ngModel)]="password"
-    type="password"
-    placeholder="Password"
-    class="w-full rounded border p-2"
-  />
+  @if (emailInput.invalid && emailInput.touched) {
+  <p class="text-sm text-red-600">Enter a valid email address.</p>
+  }
+  <div class="flex">
+    <input
+    #passwordInput="ngModel"
+  name="password"
+  [(ngModel)]="password"
+  type="password"
+  placeholder="Password"
+  required
+  minlength="8"
+  class="w-full rounded border p-2"
+/>
+@if (passwordInput.invalid && passwordInput.touched) {
+  <p class="text-sm text-red-600">
+    Password must be at least 8 characters.
+  </p>
+}
+</div>
 
   @if (errorMessage) {
     <p class="text-red-600">{{ errorMessage }}</p>
   }
 
-  <button class="rounded bg-green-600 px-4 py-2 text-white">
+  <div class="flex gap-2">
+  <button
+    type="submit"
+    class="rounded bg-green-600 px-4 py-2 text-white transition hover:bg-green-700"
+  >
     Register
   </button>
+
+  <a
+    routerLink="/login"
+    class="rounded bg-gray-700 px-4 py-2 text-white transition hover:bg-gray-800"
+  >
+    Cancel
+  </a>
+</div>
+  
 </form>

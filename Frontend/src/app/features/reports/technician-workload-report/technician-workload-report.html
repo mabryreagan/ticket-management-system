@@ -1,0 +1,81 @@
+<div class="mx-auto max-w-5xl p-6">
+  <div class="mb-6 flex items-center justify-between">
+    <h1 class="text-2xl font-bold text-gray-900">Technician Workload Report</h1>
+
+   <a
+  [routerLink]="returnToTicketId ? ['/tickets', returnToTicketId] : ['/tickets']"
+  class="rounded bg-gray-600 px-4 py-2 text-white transition hover:bg-gray-800"
+>
+  Back to Update
+</a>
+  </div>
+
+  @if (isLoading()) {
+    <p class="text-gray-600">Loading technician report...</p>
+  }
+
+  @if (errorMessage()) {
+    <p class="rounded bg-red-100 p-3 text-red-700">
+      {{ errorMessage() }}
+    </p>
+  }
+
+  @if (!isLoading() && !errorMessage()) {
+    <div class="overflow-x-auto rounded border bg-white shadow-sm">
+      <table class="w-full border-collapse text-left text-sm">
+        <thead class="bg-gray-100 text-gray-700">
+          <tr>
+            <th class="border-b p-3">Technician</th>
+            <th class="border-b p-3">Technician ID</th>
+            <th class="border-b p-3">Total Tickets</th>
+            <th class="border-b p-3">Open</th>
+            <th class="border-b p-3">In Progress</th>
+            <th class="border-b p-3">Resolved</th>
+            <th class="border-b p-3">Closed</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (row of rows(); track row.technicianId) {
+            <tr class="hover:bg-gray-50">
+              <td class="border-b p-3 font-medium text-gray-900">
+                {{ row.technicianName }}
+              </td>
+              <td class="border-b p-3">
+                {{ row.technicianId }}
+                </td>
+
+              <td class="border-b p-3">
+                {{ row.totalTickets }}
+              </td>
+
+              <td class="border-b p-3">
+                {{ row.openTickets }}
+              </td>
+
+              <td class="border-b p-3">
+                {{ row.inProgressTickets }}
+              </td>
+
+              <td class="border-b p-3">
+                {{ row.resolvedTickets }}
+              </td>
+
+              <td class="border-b p-3">
+                {{ row.closedTickets }}
+              </td>
+            </tr>
+          }
+
+          @if (rows().length === 0) {
+            <tr>
+              <td colspan="7" class="p-4 text-center text-gray-500">
+                No technicians found.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

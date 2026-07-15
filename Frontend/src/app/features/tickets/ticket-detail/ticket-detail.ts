@@ -1,4 +1,4 @@
-import { DatePipe,JsonPipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink, Router } from '@angular/router';
 import { Ticket, TicketResponse, TicketAdminUpdateRequest } from '../ticket.service';
@@ -8,7 +8,7 @@ import { Auth } from '../../../core/auth.service';
 
 @Component({
   selector: 'app-ticket-detail',
-  imports: [JsonPipe, RouterLink, DatePipe, FormsModule],
+  imports: [ RouterLink, DatePipe, FormsModule],
   templateUrl: './ticket-detail.html',
   styleUrl: './ticket-detail.css',
 })
@@ -40,6 +40,7 @@ export class TicketDetail implements OnInit {
     this.ticketService.getTicketById(id).subscribe({
       next: response => {
         this.ticket.set(response);
+        this.selectedStatus = response.status;
         this.isLoading.set(false);
       },
       error: () => {
@@ -50,15 +51,21 @@ export class TicketDetail implements OnInit {
   }
 
   deleteTicket(id: number) {
-    this.ticketService.deleteTicket(id).subscribe({
-      next: () => {
-        this.router.navigate(['/tickets']);
-      },
-      error: () => {
-        this.errorMessage.set('Could not delete ticket.');
-      },
-    });
+  const confirmed = confirm('Are you sure you want to delete this ticket?');
+
+  if (!confirmed) {
+    return;
   }
+
+  this.ticketService.deleteTicket(id).subscribe({
+    next: () => {
+      this.router.navigate(['/tickets']);
+    },
+    error: () => {
+      this.errorMessage.set('Could not delete ticket.');
+    },
+  });
+}
 
 
 
@@ -117,6 +124,9 @@ export class TicketDetail implements OnInit {
       this.errorMessage.set('Could not assign ticket.');
     },
   });
+
+
+
 
 }
 isAdmin() {

@@ -2,6 +2,7 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { User, UserResponse, userRoleLabels } from '../user.service';
+import { Auth } from '../../../core/auth.service';
 
 @Component({
   selector: 'app-user-list',
@@ -11,7 +12,7 @@ import { User, UserResponse, userRoleLabels } from '../user.service';
 })
 export class UserList implements OnInit {
   private userService = inject(User);
-
+  private auth = inject(Auth);
   users = signal<UserResponse[]>([]);
   errorMessage = signal('');
   isLoading = signal(true);
@@ -67,14 +68,24 @@ updateRole(user: UserResponse) {
   
 
   deleteUser(id: number) {
-    this.userService.deleteUser(id).subscribe({
-      next: () => {
-        this.users.update(users => users.filter(user => user.id !== id));
-        this.errorMessage.set('');
-      },
-      error: () => {
-        this.errorMessage.set('Could not delete user.');
-      },
-    });
+  const confirmed = confirm('Are you sure you want to delete this user?');
+
+  if (!confirmed) {
+    return;
   }
+
+  this.userService.deleteUser(id).subscribe({
+    next: () => {
+      this.users.update(users => users.filter(user => user.id !== id));
+      this.errorMessage.set('');
+    },
+    error: () => {
+      this.errorMessage.set('Could not delete user.');
+    },
+  });
+}
+
+  isCurrentUser(userId: number) {
+  return this.auth.getUserId() === userId;
+}
 }

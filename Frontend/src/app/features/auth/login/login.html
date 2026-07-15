@@ -1,22 +1,40 @@
 
-<form (ngSubmit)="onSubmit()" class="max-w-md mx-auto mt-10 space-y-4">
+<form
+  #loginForm="ngForm"
+  (ngSubmit)="loginForm.valid && onSubmit()"
+  class="max-w-md mx-auto mt-10 space-y-4"
+>
   <h1 class="text-2xl font-bold">Login</h1>
 
   <input
+    #emailInput="ngModel"
     name="email"
     [(ngModel)]="email"
     type="email"
     placeholder="Email"
+    required
     class="w-full rounded border p-2"
   />
+   @if (emailInput.invalid && emailInput.touched) {
+    <p class="text-sm text-red-600">Enter a valid email address.</p>
+  }
 
-  <input
-    name="password"
-    [(ngModel)]="password"
-    type="password"
-    placeholder="Password"
-    class="w-full rounded border p-2"
-  />
+    <div class="flex">
+      <input
+    #passwordInput="ngModel"
+  name="password"
+  [(ngModel)]="password"
+  type="password"
+  placeholder="Password"
+  required
+  minlength="8"
+  class="w-full rounded border p-2"
+/>
+       @if (passwordInput.invalid && passwordInput.touched) {
+    <p class="text-sm text-red-600">Password is required.</p>
+  }
+</div>
+ 
 
   @if (errorMessage) {
     <p class="text-red-600">{{ errorMessage }}</p>

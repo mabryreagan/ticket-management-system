@@ -29,15 +29,19 @@ export class Auth {
   private apiUrl = 'https://localhost:5001/api/Auth';
   private tokenKey = 'ticket_api_token';
   private roleKey ="ticket_api_role";
+  private userIdKey = 'ticket_api_user_id';
 
   login(request: LoginRequest) {
     return this.http.post<LoginResponse>(`${this.apiUrl}/login`, request).pipe(
       tap(response => {
         localStorage.setItem(this.tokenKey, response.token);
         localStorage.setItem(this.roleKey,response.role)
+        localStorage.setItem(this.userIdKey, String(response.id));
       })
     );
   }
+
+  
 
   register(request: RegisterRequest) {
     return this.http.post(`${this.apiUrl}/register`, request);
@@ -46,7 +50,12 @@ export class Auth {
   logout() {
     localStorage.removeItem(this.tokenKey);
     localStorage.removeItem(this.roleKey);
+    localStorage.removeItem(this.userIdKey);
   }
+
+  getUserId() {
+  return Number(localStorage.getItem(this.userIdKey));
+}
 
   getToken() {
     return localStorage.getItem(this.tokenKey);
