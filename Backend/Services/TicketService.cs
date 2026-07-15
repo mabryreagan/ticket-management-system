@@ -153,7 +153,7 @@ namespace Ticket_API.Services
 
 
 
-        public async Task<List<TicketResponseDTO>> SearchTickets(string? term, TicketStatus? status, TicketSeverity? priority, int currentUserId, UserRole currentUserRole, bool isAssigned)
+        public async Task<List<TicketResponseDTO>> SearchTickets(string? term, TicketStatus? status, TicketSeverity? priority, int currentUserId, UserRole currentUserRole, bool? isAssigned)
         {
             var query = _dbContext.Tickets.AsQueryable();
 
@@ -257,11 +257,6 @@ namespace Ticket_API.Services
         }
 
 
-
-
-
-
-
         // only Admis can assign tickets
         public async Task<TicketResponseDTO?> AssignTicket(int id, TicketAssignDTO dto)
         {
@@ -338,9 +333,16 @@ namespace Ticket_API.Services
             }
 
 
+            if (!string.IsNullOrWhiteSpace(dto.Title)) // if no change in title keep original
+            {
+                ticket.Title = dto.Title;
+            }
 
-            ticket.Title = dto.Title ?? ticket.Title;
-            ticket.Description = dto.Description ?? ticket.Description;
+            if (!string.IsNullOrWhiteSpace(dto.Description)) // is no change in description, keep original
+            {
+                ticket.Description = dto.Description;
+            }
+
             ticket.Priority = dto.Priority ?? ticket.Priority;
             ticket.Status = dto.Status ?? ticket.Status;
             ticket.AssignedToUserId = dto.AssignedToUserId ?? ticket.AssignedToUserId;

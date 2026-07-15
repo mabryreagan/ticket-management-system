@@ -12,7 +12,7 @@ namespace Ticket_API.Services
      
         Task<bool> DeleteTicket(int id);
 
-        Task<List<TicketResponseDTO>> SearchTickets(string? term, TicketStatus? status, TicketSeverity? priority, int id, UserRole role, bool isAssigned);
+        Task<List<TicketResponseDTO>> SearchTickets(string? term, TicketStatus? status, TicketSeverity? priority, int id, UserRole role, bool? isAssigned);
 
         Task<TicketResponseDTO?> UpdateTicketStatus(int id, TicketUpdateStatusDTO dto, int currentUserId, bool isAdmin);
 

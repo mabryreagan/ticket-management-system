@@ -53,27 +53,18 @@ namespace Ticket_API.Services
                 .Select(user => new TechnicianWorkloadRowDTO
                 {
                     TechnicianId = user.Id,
+
                     TechnicianName = user.Name,
 
-                    TotalTickets = user.AssignedTickets == null
-                        ? 0
-                        : user.AssignedTickets.Count,
+                    TotalTickets = user.AssignedTickets == null ? 0 : user.AssignedTickets.Count,
 
-                    OpenTickets = user.AssignedTickets == null
-                        ? 0
-                        : user.AssignedTickets.Count(ticket => ticket.Status == TicketStatus.Open),
+                    OpenTickets = user.AssignedTickets == null ? 0 : user.AssignedTickets.Count(ticket => ticket.Status == TicketStatus.Open),
 
-                    InProgressTickets = user.AssignedTickets == null
-                        ? 0
-                        : user.AssignedTickets.Count(ticket => ticket.Status == TicketStatus.InProgress),
+                    InProgressTickets = user.AssignedTickets == null ? 0 : user.AssignedTickets.Count(ticket => ticket.Status == TicketStatus.InProgress),
 
-                    ResolvedTickets = user.AssignedTickets == null
-                        ? 0
-                        : user.AssignedTickets.Count(ticket => ticket.Status == TicketStatus.Resolved),
+                    ResolvedTickets = user.AssignedTickets == null ? 0 : user.AssignedTickets.Count(ticket => ticket.Status == TicketStatus.Resolved),
 
-                    ClosedTickets = user.AssignedTickets == null
-                        ? 0
-                        : user.AssignedTickets.Count(ticket => ticket.Status == TicketStatus.Closed)
+                    ClosedTickets = user.AssignedTickets == null ? 0 : user.AssignedTickets.Count(ticket => ticket.Status == TicketStatus.Closed)
                 })
                 .ToListAsync();
         }

@@ -53,7 +53,7 @@ namespace Ticket_API.Controllers
 
 
         [HttpGet("search")]
-        public async Task<IActionResult> SearchTickets(string? term, TicketStatus? status, TicketSeverity? priority, bool isAssigned)
+        public async Task<IActionResult> SearchTickets(string? term, TicketStatus? status, TicketSeverity? priority, bool? isAssigned)
         {
             if(!IsStatusValid(status))
             {
