@@ -153,7 +153,7 @@ namespace Ticket_API.Services
 
 
 
-        public async Task<List<TicketResponseDTO>> SearchTickets(string? term, TicketStatus? status, TicketSeverity? priority, int currentUserId, UserRole currentUserRole)
+        public async Task<List<TicketResponseDTO>> SearchTickets(string? term, TicketStatus? status, TicketSeverity? priority, int currentUserId, UserRole currentUserRole, bool isAssigned)
         {
             var query = _dbContext.Tickets.AsQueryable();
 
@@ -183,6 +183,17 @@ namespace Ticket_API.Services
             {
                 query = query.Where(ticket => ticket.Priority == priority);
             }
+
+            if (isAssigned == true)
+            {
+                query = query.Where(ticket => ticket.AssignedToUserId != null);
+            }
+
+            if (isAssigned == false)
+            {
+                query = query.Where(ticket => ticket.AssignedToUserId == null);
+            }
+
 
             List<Ticket> tickets = await query.ToListAsync();
 

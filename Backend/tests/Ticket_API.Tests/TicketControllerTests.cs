@@ -323,7 +323,7 @@ public class TicketControllerTests
         };
 
         IActionResult result =
-            await controller.SearchTickets("printer", null, null);
+            await controller.SearchTickets("printer", null, null, true);
 
         OkObjectResult okResult =
             Assert.IsType<OkObjectResult>(result);
@@ -723,7 +723,7 @@ public class TicketControllerTests
         TicketsController controller = CreateController(dbContext, 1, role);
 
         IActionResult result =
-            await controller.SearchTickets("printer", null, null);
+            await controller.SearchTickets("printer", null, null, true);
 
         OkObjectResult okResult = Assert.IsType<OkObjectResult>(result);
         List<TicketResponseDTO> response =
