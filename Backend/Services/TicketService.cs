@@ -1,12 +1,9 @@
 ﻿
-using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
-using System.Net.Sockets;
-using System.Runtime.CompilerServices;
 using Ticket_API.Data;
 using Ticket_API.DTO;
 using Ticket_API.Models;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory;
+
 
 namespace Ticket_API.Services
 {

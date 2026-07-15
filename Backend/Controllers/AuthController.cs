@@ -1,8 +1,7 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿
 using Microsoft.AspNetCore.Mvc;
 using Ticket_API.DTO;
 using Ticket_API.Services;
-using Microsoft.AspNetCore.Authorization;
 
 
 namespace Ticket_API.Controllers
