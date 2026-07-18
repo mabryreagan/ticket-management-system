@@ -26,7 +26,7 @@ interface RegisterRequest {
 })
 export class Auth {
   private http = inject(HttpClient);
-  private apiUrl = 'https://localhost:5001/api/Auth';
+  private apiUrl = '/api/Auth';
   private tokenKey = 'ticket_api_token';
   private roleKey ="ticket_api_role";
   private userIdKey = 'ticket_api_user_id';

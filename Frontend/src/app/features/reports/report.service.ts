@@ -34,7 +34,7 @@ export interface TechnicianWorkloadRow {
 })
 export class Report {
   private http = inject(HttpClient);
-  private apiUrl = 'https://localhost:5001/api/TicketReport';
+  private apiUrl = '/api/TicketReport';
 
   getTicketReport() {
     return this.http.get<TicketReportResponse>(this.apiUrl);
@@ -46,5 +46,4 @@ export class Report {
   );
 }
 }
-
 

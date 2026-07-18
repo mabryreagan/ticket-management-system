@@ -23,7 +23,7 @@ export const userRoleLabels: Record<number, string> = {
 })
 export class User {
   private http = inject(HttpClient);
-  private apiUrl = 'https://localhost:5001/api/Users';
+  private apiUrl = '/api/Users';
 
   getUsers() {
     return this.http.get<UserResponse[]>(this.apiUrl);

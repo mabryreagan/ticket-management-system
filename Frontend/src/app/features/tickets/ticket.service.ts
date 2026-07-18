@@ -58,7 +58,7 @@ export interface TicketAssignRequest {
 })
 export class Ticket {
   private http = inject(HttpClient);
-  private apiUrl = 'https://localhost:5001/api/Tickets';
+  private apiUrl = '/api/Tickets';
 
   getTickets() {
     return this.http.get<TicketResponse[]>(this.apiUrl);
