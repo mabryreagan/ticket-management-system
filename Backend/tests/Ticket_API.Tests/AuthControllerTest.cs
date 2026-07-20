@@ -1,9 +1,4 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using Ticket_API.Controllers;
 using Ticket_API.DTO;
 using Ticket_API.Services;
@@ -51,7 +46,28 @@ namespace Ticket_API.Tests
         }
 
 
-       
+        [Fact]
+        public async Task Login_ReturnsUnauthorized_WhenCredentialsAreInvalid()
+        {
+            FakeAuthService fakeService = new FakeAuthService();
+
+            fakeService.LoginResult = null;
+
+            AuthController controller = new AuthController(fakeService);
+
+            UserLoginRequestDTO request = new UserLoginRequestDTO
+            {
+                Email = "test@example.com",
+                Password = "WrongPassword123!"
+            };
+
+            IActionResult result = await controller.Login(request);
+
+            Assert.IsType<UnauthorizedObjectResult>(result);
+        }
+
+
+
 
         [Fact]
         public async Task Register_ReturnsOk_WhenUserIsCreated()
@@ -106,25 +122,7 @@ namespace Ticket_API.Tests
             Assert.IsType<OkObjectResult>(result);
         }
 
-        [Fact]
-        public async Task Login_ReturnsUnauthorized_WhenCredentialsAreInvalid()
-        {
-            FakeAuthService fakeService = new FakeAuthService();
-
-            fakeService.LoginResult = null;
-
-            AuthController controller = new AuthController(fakeService);
-
-            UserLoginRequestDTO request = new UserLoginRequestDTO
-            {
-                Email = "test@example.com",
-                Password = "WrongPassword123!"
-            };
-
-            IActionResult result = await controller.Login(request);
-
-            Assert.IsType<UnauthorizedObjectResult>(result);
-        }
+      
 
 
     }
