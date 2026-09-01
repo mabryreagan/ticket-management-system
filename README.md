@@ -212,7 +212,7 @@ This application was deployed to a DigitalOcean Ubuntu Droplet using Docker Comp
 
 Only the frontend container exposes a public port. The backend and database communicate over Docker's internal network.
 
-A live demo URL can be added here if the application is actively deployed.
+.
 
 ## Demo Accounts
 
